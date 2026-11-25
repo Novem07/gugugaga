@@ -8,6 +8,20 @@
 
 **VitalPulse** is a modern, offline-first Android Health & Wellness application built 100% with **Kotlin** and **Jetpack Compose**. It demonstrates clean MVVM architecture, reactive Kotlin Flows, custom Compose Canvas visualizations, RESTful API integration, local persistence, dependency injection, and unit testing.
 
+> **[Download Demo APK (v1.0.0)](https://github.com/Novem07/VitalPulse-Android/releases/tag/v1.0.0)** — Install directly on Android 8.0+ (sample 7-day data is pre-seeded on first launch).
+
+---
+
+## Screenshots
+
+| Today Dashboard (Light) | Health Trends (Canvas Charts) | Healthy Nutrition (Live API) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/01_today_light.png" width="250" alt="Today Dashboard Light" /> | <img src="docs/screenshots/02_trends_light.png" width="250" alt="Health Trends Charts" /> | <img src="docs/screenshots/03_nutrition_light.png" width="250" alt="Healthy Nutrition Feed" /> |
+
+| Meal Details & Logging | Profile, Goals & BMI Gauge | Today Dashboard (Dark Mode) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/04_meal_detail_light.png" width="250" alt="Meal Details" /> | <img src="docs/screenshots/05_profile_light.png" width="250" alt="Profile and Goals" /> | <img src="docs/screenshots/06_today_dark.png" width="250" alt="Today Dashboard Dark" /> |
+
 ---
 
 ## Key Features
