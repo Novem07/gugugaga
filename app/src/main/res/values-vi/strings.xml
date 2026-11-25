@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">VitalPulse</string>
+    <string name="nav_today">Hôm nay</string>
+    <string name="nav_trends">Xu hướng</string>
+    <string name="nav_nutrition">Dinh dưỡng</string>
+    <string name="nav_profile">Hồ sơ</string>
+
+    <string name="greeting_morning">Chào buổi sáng</string>
+    <string name="greeting_afternoon">Chào buổi chiều</string>
+    <string name="greeting_evening">Chào buổi tối</string>
+    <string name="wellness_score">Điểm sức khỏe</string>
+    <string name="smart_coach_title">Trợ lý Sức khỏe AI</string>
+    <string name="hydration_title">Lượng nước hôm nay</string>
+    <string name="heart_rate">Nhịp tim</string>
+    <string name="sleep">Giấc ngủ</string>
+    <string name="steps">Bước chân</string>
+    <string name="bmi">Chỉ số BMI</string>
+    <string name="recent_logs">Nhật ký sức khỏe hôm nay</string>
+    <string name="log_vital">Ghi nhận chỉ số</string>
+    <string name="no_logs_today">Chưa có bản ghi nào hôm nay. Nhấn + để thêm mới!</string>
+
+    <string name="trends_title">Xu hướng Sức khỏe</string>
+    <string name="heart_rate_trend">Xu hướng Nhịp tim (BPM)</string>
+    <string name="hydration_trend">Lượng nước hằng ngày (ml)</string>
+    <string name="avg_heart_rate">TB Nhịp tim</string>
+    <string name="avg_water">TB Nước</string>
+    <string name="avg_sleep">TB Giấc ngủ</string>
+    <string name="goal_streak">Chuỗi đạt</string>
+
+    <string name="nutrition_title">Dinh dưỡng Lành mạnh</string>
+    <string name="search_meals_hint">Tìm món ăn lành mạnh (vd: salmon, salad)…</string>
+    <string name="retry">Thử lại</string>
+    <string name="saved_meals">Đã lưu</string>
+    <string name="ingredients">Nguyên liệu</string>
+    <string name="instructions">Cách chế biến</string>
+    <string name="log_meal_today">Ghi vào nhật ký hôm nay</string>
+
+    <string name="profile_title">Hồ sơ &amp; Mục tiêu</string>
+    <string name="daily_goals">Mục tiêu hằng ngày</string>
+    <string name="body_metrics">Chỉ số cơ thể</string>
+    <string name="appearance">Giao diện</string>
+    <string name="analytics_inspector">Sự kiện Analytics (Sẵn sàng tích hợp Firebase)</string>
+    <string name="save_changes">Lưu thay đổi</string>
+</resources>
