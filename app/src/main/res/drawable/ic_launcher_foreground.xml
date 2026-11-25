@@ -11,7 +11,7 @@
         android:fillColor="#00000000"
         android:pathData="M34,50 L44,50 L48,40 L54,60 L60,45 L64,50 L74,50"
         android:strokeWidth="3.5"
-        android:strokeColor="#0D9488"
+        android:strokeColor="#1C6B57"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

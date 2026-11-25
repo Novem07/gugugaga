@@ -1,10 +1,12 @@
 package com.vitalpulse.app.ui.nutrition
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vitalpulse.app.core.analytics.AnalyticsTracker
 import com.vitalpulse.app.core.common.AppResult
-import com.vitalpulse.app.domain.model.MealSummary
+import com.vitalpulse.app.domain.model.MealCategory
+import com.vitalpulse.app.domain.model.MealItem
 import com.vitalpulse.app.domain.repository.NutritionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,29 +19,23 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.text.Normalizer
 import javax.inject.Inject
-
-enum class NutritionCategory(val label: String, val apiValue: String?) {
-    SEAFOOD("Seafood", "Seafood"),
-    CHICKEN("High Protein", "Chicken"),
-    VEGETARIAN("Vegetarian", "Vegetarian"),
-    BREAKFAST("Breakfast", "Breakfast"),
-    VEGAN("Vegan", "Vegan"),
-    SAVED("Saved", null)
-}
 
 sealed interface MealsFeedState {
     data object Loading : MealsFeedState
-    data class Success(val meals: List<MealSummary>) : MealsFeedState
+    @Immutable
+    data class Success(val meals: List<MealItem>) : MealsFeedState
+    @Immutable
     data class Error(val message: String) : MealsFeedState
 }
 
+@Immutable
 data class NutritionUiState(
     val query: String = "",
-    val selectedCategory: NutritionCategory = NutritionCategory.SEAFOOD,
+    val selectedCategory: MealCategory = MealCategory.ALL,
     val feedState: MealsFeedState = MealsFeedState.Loading
 )
 
@@ -51,31 +47,43 @@ class NutritionViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
-    private val selectedCategory = MutableStateFlow(NutritionCategory.SEAFOOD)
-    private val retryCounter = MutableStateFlow(0)
+    private val selectedCategory = MutableStateFlow(MealCategory.ALL)
+    private val refreshTrigger = MutableStateFlow(0)
 
-    private val rawFeedFlow = combine(
-        searchQuery.debounce(350).distinctUntilChanged(),
-        selectedCategory,
-        retryCounter
-    ) { query, category, _ ->
-        Triple(query.trim(), category, Unit)
-    }.flatMapLatest { (query, category, _) ->
-        if (category == NutritionCategory.SAVED && query.isBlank()) {
-            nutritionRepository.observeSavedMeals().map<List<MealSummary>, MealsFeedState> { saved ->
-                MealsFeedState.Success(saved)
+    private val remoteMealsFlow = refreshTrigger.flatMapLatest { count ->
+        flow<MealsFeedState> {
+            emit(MealsFeedState.Loading)
+            when (val result = nutritionRepository.getAllMeals(forceRefresh = count > 0)) {
+                is AppResult.Success -> emit(MealsFeedState.Success(result.data))
+                is AppResult.Error -> emit(MealsFeedState.Error(result.message))
             }
+        }
+    }
+
+    private val debouncedQuery = searchQuery.debounce(250).distinctUntilChanged()
+
+    private val filteredFeedFlow = combine(
+        remoteMealsFlow,
+        nutritionRepository.observeSavedMeals(),
+        nutritionRepository.observeSavedMealIds(),
+        selectedCategory,
+        debouncedQuery
+    ) { remoteState, savedMeals, savedIds, category, query ->
+        if (category == MealCategory.SAVED) {
+            val filteredSaved = filterByQuery(savedMeals, query)
+            MealsFeedState.Success(filteredSaved)
         } else {
-            flow<MealsFeedState> {
-                emit(MealsFeedState.Loading)
-                val result = if (query.isNotBlank()) {
-                    nutritionRepository.searchMeals(query)
-                } else {
-                    nutritionRepository.getMealsByCategory(category.apiValue ?: "Seafood")
-                }
-                when (result) {
-                    is AppResult.Success -> emit(MealsFeedState.Success(result.data))
-                    is AppResult.Error -> emit(MealsFeedState.Error(result.message))
+            when (remoteState) {
+                MealsFeedState.Loading -> MealsFeedState.Loading
+                is MealsFeedState.Error -> remoteState
+                is MealsFeedState.Success -> {
+                    val synced = remoteState.meals.map { it.copy(isSaved = it.id in savedIds) }
+                    val byCat = if (category == MealCategory.ALL) {
+                        synced
+                    } else {
+                        synced.filter { it.category == category }
+                    }
+                    MealsFeedState.Success(filterByQuery(byCat, query))
                 }
             }
         }
@@ -84,19 +92,12 @@ class NutritionViewModel @Inject constructor(
     val uiState: StateFlow<NutritionUiState> = combine(
         searchQuery,
         selectedCategory,
-        rawFeedFlow,
-        nutritionRepository.observeSavedMealIds()
-    ) { query, category, feed, savedIds ->
-        val syncedFeed = when (feed) {
-            is MealsFeedState.Success -> MealsFeedState.Success(
-                feed.meals.map { it.copy(isSaved = it.id in savedIds) }
-            )
-            else -> feed
-        }
+        filteredFeedFlow
+    ) { query, category, feed ->
         NutritionUiState(
             query = query,
             selectedCategory = category,
-            feedState = syncedFeed
+            feedState = feed
         )
     }.stateIn(
         scope = viewModelScope,
@@ -105,30 +106,49 @@ class NutritionViewModel @Inject constructor(
     )
 
     fun onScreenVisible() {
-        analyticsTracker.trackScreen("nutrition_discover")
+        analyticsTracker.trackScreen("nutrition_vietnamese")
     }
 
     fun onQueryChange(newQuery: String) {
         searchQuery.value = newQuery
     }
 
-    fun onCategorySelect(category: NutritionCategory) {
+    fun onCategorySelect(category: MealCategory) {
         selectedCategory.value = category
-        analyticsTracker.trackEvent("nutrition_category_selected", mapOf("category" to category.label))
+        analyticsTracker.trackEvent("nutrition_category_selected", mapOf("category" to category.name))
     }
 
     fun retry() {
-        retryCounter.value += 1
+        refreshTrigger.value += 1
         analyticsTracker.trackEvent("nutrition_retry")
     }
 
-    fun toggleSaveMeal(meal: MealSummary) {
+    fun toggleSaveMeal(meal: MealItem) {
         viewModelScope.launch {
             nutritionRepository.toggleSaveMeal(meal)
             analyticsTracker.trackEvent(
                 if (meal.isSaved) "meal_unsaved" else "meal_saved",
-                mapOf("meal_id" to meal.id, "meal_name" to meal.name)
+                mapOf("meal_id" to meal.id)
             )
         }
+    }
+
+    private fun filterByQuery(meals: List<MealItem>, rawQuery: String): List<MealItem> {
+        val needle = normalizeText(rawQuery)
+        if (needle.isBlank()) return meals
+        return meals.filter { meal ->
+            normalizeText(meal.nameVi).contains(needle) ||
+                normalizeText(meal.nameEn).contains(needle) ||
+                normalizeText(meal.tagVi).contains(needle) ||
+                normalizeText(meal.tagEn).contains(needle) ||
+                normalizeText(meal.regionVi).contains(needle)
+        }
+    }
+
+    private fun normalizeText(input: String): String {
+        val normalized = Normalizer.normalize(input.trim().lowercase(), Normalizer.Form.NFD)
+        return normalized
+            .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+            .replace("đ", "d")
     }
 }

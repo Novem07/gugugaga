@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "meals": [
+    {
+      "id": "vn-01",
+      "category": "BREAKFAST",
+      "nameVi": "Phở gà ta ít béo",
+      "nameEn": "Lean Chicken Pho",
+      "regionVi": "Miền Bắc",
+      "regionEn": "Northern Vietnam",
+      "tagVi": "Giàu đạm · Ít béo",
+      "tagEn": "High Protein · Low Fat",
+      "calories": 380,
+      "proteinG": 32,
+      "carbsG": 46,
+      "fatG": 7,
+      "imageUrl": "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=800&q=80",
+      "ingredientsVi": [
+        "Ức gà ta bỏ da (150g)",
+        "Bánh phở tươi (120g)",
+        "Hành tây, gừng nướng (50g)",
+        "Quế, hồi, thảo quả (1 gói nhỏ)",
+        "Hành lá, rau mùi, lá chanh (30g)",
+        "Chanh tươi, ớt lát (vừa đủ)"
+      ],
+      "ingredientsEn": [
+        "Skinless chicken breast (150g)",
+        "Fresh rice pho noodles (120g)",
+        "Charred onion & ginger (50g)",
+        "Cinnamon, star anise & cardamom",
+        "Scallions, cilantro & lime leaves (30g)",
+        "Fresh lime & chili slices"
+      ],
+      "stepsVi": "1. Nướng thơm gừng và hành tây, rửa sạch rồi cho vào nồi ninh cùng xương ức gà, quế và hồi trong 45 phút, vớt bọt kỹ để nước dùng trong.\n2. Luộc chín thịt ức gà, vớt ra ngâm nước nguội để thịt trắng giòn rồi xé sợi.\n3. Trụng bánh phở qua nước sôi, xếp thịt gà, hành lá, rau mùi và lá chanh thái chỉ lên trên.\n4. Chan nước dùng nóng, nêm nhạt với nước mắm ngon và vắt thêm chanh tươi khi dùng.",
+      "stepsEn": "1. Char ginger and onion, then simmer with chicken bones, cinnamon, and star anise for 45 minutes, skimming carefully for a clear broth.\n2. Poach chicken breast until tender, cool briefly, and shred.\n3. Blanch pho noodles, top with shredded chicken, scallions, cilantro, and sliced lime leaves.\n4. Ladle hot broth over the bowl and serve with fresh lime."
+    },
+    {
+      "id": "vn-02",
+      "category": "LIGHT",
+      "nameVi": "Gỏi cuốn tôm thịt rau thơm",
+      "nameEn": "Fresh Shrimp & Herb Spring Rolls",
+      "regionVi": "Miền Nam",
+      "regionEn": "Southern Vietnam",
+      "tagVi": "Thanh nhẹ · Nhiều chất xơ",
+      "tagEn": "Light · Fiber Rich",
+      "calories": 260,
+      "proteinG": 22,
+      "carbsG": 31,
+      "fatG": 5,
+      "imageUrl": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80",
+      "ingredientsVi": [
+        "Tôm sú tươi (100g)",
+        "Thịt thăn heo luộc (60g)",
+        "Bánh tráng gạo mỏng (4 lá)",
+        "Bún tươi (60g)",
+        "Xà lách, hẹ, tía tô, dưa leo (100g)",
+        "Nước mắm chua ngọt hoặc tương đậu phộng nhạt"
+      ],
+      "ingredientsEn": [
+        "Fresh tiger shrimp (100g)",
+        "Boiled lean pork loin (60g)",
+        "Thin rice paper wrappers (4 sheets)",
+        "Rice vermicelli (60g)",
+        "Lettuce, chives, perilla & cucumber (100g)",
+        "Light lime fish sauce or peanut dip"
+      ],
+      "stepsVi": "1. Luộc chín tôm sú với chút gừng, bóc vỏ và chẻ đôi theo chiều dọc; luộc chín thịt thăn heo rồi thái lát mỏng.\n2. Rửa sạch và để ráo hoàn toàn các loại rau sống, dưa leo thái thanh dài.\n3. Nhúng nhanh bánh tráng qua nước ấm, xếp xà lách, rau thơm, ít bún, thịt và tôm rồi cuốn chắc tay kèm nhánh hẹ.\n4. Chấm cùng nước mắm tỏi ớt pha nhạt ít đường.",
+      "stepsEn": "1. Poach shrimp with ginger, peel and halve lengthwise; slice boiled lean pork thinly.\n2. Wash and drain fresh herbs, lettuce, and julienned cucumber.\n3. Briefly dip rice paper in warm water, layer greens, vermicelli, pork, and shrimp, then roll tightly with chives.\n4. Serve with light garlic-lime dipping sauce."
+    },
+    {
+      "id": "vn-03",
+      "category": "MAIN",
+      "nameVi": "Cơm gạo lứt ức gà áp chảo lá chanh",
+      "nameEn": "Brown Rice & Lime-Leaf Chicken",
+      "regionVi": "Hiện đại Việt",
+      "regionEn": "Modern Vietnamese",
+      "tagVi": "Tăng cơ · Tinh bột chậm",
+      "tagEn": "Muscle Fuel · Slow Carbs",
+      "calories": 440,
+      "proteinG": 38,
+      "carbsG": 48,
+      "fatG": 9,
+      "imageUrl": "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=800&q=80",
+      "ingredientsVi": [
+        "Gạo lứt huyết rồng nấu chín (150g)",
+        "Ức gà phi lê (160g)",
+        "Súp lơ xanh, cà rốt luộc (120g)",
+        "Tỏi băm, sả băm, lá chanh (15g)",
+        "Nước mắm nhĩ, tiêu đen (1 thìa cà phê)",
+        "Dầu ô liu hoặc dầu lạc (1 thìa cà phê)"
+      ],
+      "ingredientsEn": [
+        "Cooked red brown rice (150g)",
+        "Chicken breast fillet (160g)",
+        "Steamed broccoli & carrots (120g)",
+        "Minced garlic, lemongrass & lime leaves (15g)",
+        "Fish sauce & black pepper (1 tsp)",
+        "Olive or peanut oil (1 tsp)"
+      ],
+      "stepsVi": "1. Ướp ức gà với sả băm, tỏi, tiêu đen và 1 thìa nhỏ nước mắm trong 15 phút.\n2. Phết lớp dầu thật mỏng lên chảo chống dính, áp chảo ức gà lửa vừa mỗi mặt 4 phút cho vàng thơm, rắc lá chanh thái sợi.\n3. Luộc sơ súp lơ xanh và cà rốt giữ độ giòn ngọt tự nhiên.\n4. Dọn cùng cơm gạo lứt nóng và dùng ngay.",
+      "stepsEn": "1. Marinate chicken breast with minced lemongrass, garlic, black pepper, and fish sauce for 15 minutes.\n2. Pan-sear over medium heat with a light brush of oil for 4 minutes per side; finish with shredded lime leaves.\n3. Lightly steam broccoli and carrots to keep crisp texture.\n4. Serve hot alongside red brown rice."
+    },
+    {
+      "id": "vn-04",
+      "category": "SOUP",
+      "nameVi": "Canh chua cá lóc đồng thanh mát",
+      "nameEn": "Mekong Sour Snakehead Fish Soup",
+      "regionVi": "Miền Tây",
+      "regionEn": "Mekong Delta",
+      "tagVi": "Giàu Omega-3 · Thanh nhiệt",
+      "tagEn": "Omega-3 · Refreshing",
+      "calories": 310,
+      "proteinG": 29,
+      "carbsG": 26,
+      "fatG": 8,
+      "imageUrl": "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80",
+      "ingredientsVi": [
+        "Cá lóc cắt khoanh (160g)",
+        "Dứa (thơm) chín cắt lát (60g)",
+        "Cà chua bổ múi cau (1 quả)",
+        "Đậu bắp, bạc hà (dọc mùng), giá đỗ (120g)",
+        "Me chín lọc nước cốt (20g)",
+        "Ngò gai, rau om (ngổ) (15g)"
+      ],
+      "ingredientsEn": [
+        "Snakehead fish steaks (160g)",
+        "Sliced fresh pineapple (60g)",
+        "Tomato wedges (1 medium)",
+        "Okra, elephant ear stem & bean sprouts (120g)",
+        "Tamarind pulp extract (20g)",
+        "Culantro & rice paddy herb (15g)"
+      ],
+      "stepsVi": "1. Đun sôi 600ml nước với nước cốt me và dứa cho dậy vị chua thanh.\n2. Cho cá lóc đã làm sạch vào nấu lửa vừa 6–8 phút đến khi cá chín tới, không đảo mạnh tránh nát cá.\n3. Thả lần lượt cà chua, đậu bắp, bạc hà và cuối cùng là giá đỗ.\n4. Nêm nhạt bằng nước mắm, tắt bếp và thêm rau om, ngò gai cắt nhỏ.",
+      "stepsEn": "1. Bring 600ml water with tamarind extract and pineapple to a gentle boil.\n2. Add cleaned fish steaks and simmer 6–8 minutes without stirring heavily.\n3. Add tomatoes, okra, elephant ear stem, and finally bean sprouts.\n4. Season lightly with fish sauce and garnish with culantro and rice paddy herb."
+    },
+    {
+      "id": "vn-05",
+      "category": "MAIN",
+      "nameVi": "Bún chả cá thác lác rau sống",
+      "nameEn": "Featherback Fish Cake Vermicelli",
+      "regionVi": "Miền Trung",
+      "regionEn": "Central Vietnam",
+      "tagVi": "Đạm sạch · Dễ tiêu",
+      "tagEn": "Lean Protein · Light Broth",
+      "calories": 410,
+      "proteinG": 30,
+      "carbsG": 52,
+      "fatG": 8,
+      "imageUrl": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=80",
+      "ingredientsVi": [
+        "Chả cá thác lác hấp/áp chảo ít dầu (130g)",
+        "Bún tươi (130g)",
+        "Cà chua, bí đỏ hoặc su hào ninh nước dùng (100g)",
+        "Hành tím, thì là, hành lá (20g)",
+        "Rau sống ăn kèm (xà lách, bắp chuối bào)"
+      ],
+      "ingredientsEn": [
+        "Steamed or lightly seared fish cake (130g)",
+        "Fresh rice vermicelli (130g)",
+        "Tomato & sweet pumpkin for broth (100g)",
+        "Shallots, fresh dill & scallions (20g)",
+        "Shredded banana blossom & mixed greens"
+      ],
+      "stepsVi": "1. Ninh nước dùng từ cà chua và bí đỏ cắt miếng khoảng 20 phút cho vị ngọt tự nhiên.\n2. Quết chả cá thác lác cùng chút thì là và tiêu, nặn miếng vừa ăn rồi hấp chín hoặc áp chảo không dầu.\n3. Trụng bún tươi cho vào tô, xếp chả cá và rắc nhiều thì là, hành lá.\n4. Chan nước dùng nóng và ăn kèm đĩa rau sống tươi.",
+      "stepsEn": "1. Simmer tomatoes and pumpkin for 20 minutes for a naturally sweet light broth.\n2. Season fish paste with dill and pepper, form patties, and steam or air-sear.\n3. Place blanched vermicelli in a bowl, top with fish cakes and fresh dill.\n4. Pour hot broth over and serve with fresh herbs."
+    },
+    {
+      "id": "vn-06",
+      "category": "BREAKFAST",
+      "nameVi": "Cháo cá hồi bí đỏ gừng ấm",
+      "nameEn": "Salmon & Pumpkin Rice Congee",
+      "regionVi": "Toàn quốc",
+      "regionEn": "Nationwide",
+      "tagVi": "Omega-3 · Ấm bụng",
+      "tagEn": "Omega-3 · Gentle Recovery",
+      "calories": 350,
+      "proteinG": 26,
+      "carbsG": 40,
+      "fatG": 9,
+      "imageUrl": "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=800&q=80",
+      "ingredientsVi": [
+        "Cá hồi phi lê (100g)",
+        "Gạo tẻ pha gạo nếp ít (50g)",
+        "Bí đỏ gọt vỏ cắt hạt lựu (80g)",
+        "Gừng thái sợi, hành lá, tía tô (20g)",
+        "Tiêu xay, nước mắm (vừa đủ)"
+      ],
+      "ingredientsEn": [
+        "Salmon fillet (100g)",
+        "Jasmine rice (50g)",
+        "Diced pumpkin (80g)",
+        "Julienne ginger, scallions & perilla (20g)",
+        "Black pepper & light fish sauce"
+      ],
+      "stepsVi": "1. Vo sạch gạo, ninh cùng bí đỏ và 700ml nước đến khi cháo sánh mịn.\n2. Áp chảo hoặc hấp chín cá hồi cùng vài lát gừng để khử mùi tanh rồi tách miếng vừa ăn.\n3. Cho cá hồi vào nồi cháo khuấy nhẹ 2 phút, nêm nhạt.\n4. Múc ra tô, rắc gừng sợi, hành lá, lá tía tô cắt nhỏ và chút tiêu đen.",
+      "stepsEn": "1. Simmer rinsed rice and diced pumpkin in 700ml water until creamy.\n2. Steam or sear salmon with ginger slices, then flake into bite-sized pieces.\n3. Fold salmon gently into the congee for 2 minutes and season lightly.\n4. Garnish with ginger strips, scallions, perilla leaves, and cracked pepper."
+    },
+    {
+      "id": "vn-07",
+      "category": "LIGHT",
+      "nameVi": "Nộm hoa chuối ức gà xé",
+      "nameEn": "Banana Blossom & Chicken Salad",
+      "regionVi": "Miền Bắc",
+      "regionEn": "Northern Vietnam",
+      "tagVi": "Ít calo · Giàu chất xơ",
+      "tagEn": "Low Calorie · High Fiber",
+      "calories": 290,
+      "proteinG": 27,
+      "carbsG": 22,
+      "fatG": 10,
+      "imageUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80",
+      "ingredientsVi": [
+        "Hoa chuối tây bào mỏng (150g)",
+        "Ức gà luộc xé sợi (120g)",
+        "Cà rốt bào sợi, giá đỗ (60g)",
+        "Rau kinh giới, rau mùi, húng lủi (30g)",
+        "Lạc rang giã dập (15g)",
+        "Nước trộn chanh, tỏi, ớt, nước mắm nhạt"
+      ],
+      "ingredientsEn": [
+        "Thinly shaved banana blossom (150g)",
+        "Shredded poached chicken breast (120g)",
+        "Shredded carrot & bean sprouts (60g)",
+        "Vietnamese balm, cilantro & mint (30g)",
+        "Crushed roasted peanuts (15g)",
+        "Lime, garlic, chili & light fish sauce dressing"
+      ],
+      "stepsVi": "1. Ngâm hoa chuối bào trong nước có pha chanh 10 phút cho trắng giòn, sau đó vắt ráo nước.\n2. Pha nước trộn gồm nước cốt chanh, nước mắm, tỏi ớt băm và rất ít mật ong.\n3. Trộn đều hoa chuối, cà rốt, ức gà xé và các loại rau thơm với nước trộn.\n4. Bày ra đĩa, rắc lạc rang giã dập lên trên và thưởng thức ngay.",
+      "stepsEn": "1. Soak shaved banana blossom in lemon water for 10 minutes to keep crisp, then drain well.\n2. Whisk lime juice, light fish sauce, minced garlic, chili, and a touch of honey.\n3. Toss banana blossom, carrots, chicken, and fresh herbs with the dressing.\n4. Top with crushed roasted peanuts and serve immediately."
+    },
+    {
+      "id": "vn-08",
+      "category": "MAIN",
+      "nameVi": "Cá thu kho cà chua ít muối",
+      "nameEn": "Light Braised Mackerel in Tomato",
+      "regionVi": "Miền Trung",
+      "regionEn": "Central Vietnam",
+      "tagVi": "Tốt cho tim mạch",
+      "tagEn": "Heart Healthy",
+      "calories": 395,
+      "proteinG": 34,
+      "carbsG": 18,
+      "fatG": 20,
+      "imageUrl": "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=800&q=80",
+      "ingredientsVi": [
+        "Cá thu cắt lát (160g)",
+        "Cà chua chín băm nhuyễn (2 quả)",
+        "Hành tím, tỏi, gừng (15g)",
+        "Hành lá, thì là, tiêu hạt (15g)",
+        "Nước mắm nguyên chất (1 thìa canh)"
+      ],
+      "ingredientsEn": [
+        "Mackerel steak (160g)",
+        "Finely chopped ripe tomatoes (2)",
+        "Shallots, garlic & ginger (15g)",
+        "Scallions, dill & black pepper (15g)",
+        "Pure fish sauce (1 tbsp)"
+      ],
+      "stepsVi": "1. Áp chảo sơ lát cá thu trên chảo chống dính để săn mặt, hạn chế dùng dầu.\n2. Xào thơm hành tím và cà chua băm cho đến khi sệt lại, thêm 100ml nước nóng.\n3. Đặt cá thu vào chảo sốt cà chua, nêm 1 thìa nước mắm, đậy nắp rim nhỏ lửa 12 phút.\n4. Rắc hành lá, thì là và tiêu đen; ăn kèm cơm gạo lứt hoặc rau luộc.",
+      "stepsEn": "1. Lightly dry-sear mackerel steak on a non-stick pan until firm.\n2. Sauté shallots and chopped tomatoes until saucy, then add 100ml hot water.\n3. Simmer the fish in tomato sauce with fish sauce covered on low heat for 12 minutes.\n4. Top with scallions, dill, and pepper; pair with steamed greens or brown rice."
+    },
+    {
+      "id": "vn-09",
+      "category": "MAIN",
+      "nameVi": "Đậu hũ non sốt nấm hương rau cải",
+      "nameEn": "Silken Tofu & Shiitake Greens",
+      "regionVi": "Thuần chay Việt",
+      "regionEn": "Vietnamese Plant-Based",
+      "tagVi": "Đạm thực vật · Nhẹ bụng",
+      "tagEn": "Plant Protein · Clean",
+      "calories": 285,
+      "proteinG": 19,
+      "carbsG": 24,
+      "fatG": 12,
+      "imageUrl": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80",
+      "ingredientsVi": [
+        "Đậu hũ trắng/non (200g)",
+        "Nấm hương tươi hoặc nấm đông cô (80g)",
+        "Cải thìa (cải chip) (150g)",
+        "Tỏi băm, gừng sợi (10g)",
+        "Nước tương ít muối, dầu mè (1 thìa)"
+      ],
+      "ingredientsEn": [
+        "Fresh firm/silken tofu (200g)",
+        "Fresh shiitake mushrooms (80g)",
+        "Baby bok choy (150g)",
+        "Minced garlic & ginger (10g)",
+        "Low-sodium soy sauce & sesame oil (1 tbsp)"
+      ],
+      "stepsVi": "1. Cắt đậu hũ thành miếng vuông, chần nhanh qua nước nóng để đậu không nát.\n2. Chần xanh cải thìa rồi xếp quanh đĩa.\n3. Xào thơm tỏi gừng với nấm hương thái lát, thêm 80ml nước và nước tương ít muối.\n4. Cho đậu hũ vào rim nhẹ 4 phút, rưới vài giọt dầu mè thơm và dọn nóng.",
+      "stepsEn": "1. Cube tofu and blanch briefly in hot water to firm up.\n2. Blanch baby bok choy until bright green and arrange on a plate.\n3. Sauté garlic, ginger, and sliced shiitake; add 80ml water and light soy sauce.\n4. Simmer tofu gently for 4 minutes, finish with a drizzle of sesame oil."
+    },
+    {
+      "id": "vn-10",
+      "category": "BREAKFAST",
+      "nameVi": "Bánh cuốn gạo lứt nhân thịt nấm mộc nhĩ",
+      "nameEn": "Steamed Rice Rolls with Mushrooms",
+      "regionVi": "Miền Bắc",
+      "regionEn": "Northern Vietnam",
+      "tagVi": "Bữa sáng nhẹ · Ít dầu",
+      "tagEn": "Light Breakfast",
+      "calories": 330,
+      "proteinG": 20,
+      "carbsG": 44,
+      "fatG": 8,
+      "imageUrl": "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80",
+      "ingredientsVi": [
+        "Bánh cuốn tráng mỏng (150g)",
+        "Thịt nạc vai băm (70g)",
+        "Mộc nhĩ (nấm mèo) & nấm hương băm nhỏ (40g)",
+        "Hành phi khô ít dầu, rau mùi, giá chần (40g)",
+        "Nước chấm pha loãng kèm quất/chanh"
+      ],
+      "ingredientsEn": [
+        "Thin steamed rice sheets (150g)",
+        "Lean minced pork (70g)",
+        "Finely chopped wood-ear & shiitake mushrooms (40g)",
+        "Crispy shallots, cilantro & blanched sprouts (40g)",
+        "Light kumquat fish sauce dip"
+      ],
+      "stepsVi": "1. Xào chín thịt nạc băm cùng mộc nhĩ, nấm hương và tiêu xay không dùng nhiều dầu.\n2. Trải mỏng bánh cuốn nóng, cho nhân vào giữa rồi cuộn gọn.\n3. Xếp ra đĩa cùng giá chần, rau thơm và rắc ít hành phi.\n4. Chấm cùng nước mắm pha nhạt ấm nóng vắt thêm quất tươi.",
+      "stepsEn": "1. Stir-fry lean minced pork with chopped wood-ear and shiitake mushrooms using minimal oil.\n2. Spoon filling onto warm steamed rice sheets and roll neatly.\n3. Plate with blanched bean sprouts, herbs, and crispy shallots.\n4. Serve with warm diluted kumquat dipping sauce."
+    },
+    {
+      "id": "vn-11",
+      "category": "SOUP",
+      "nameVi": "Canh bí đao tôm tươi hành ngò",
+      "nameEn": "Winter Melon & Fresh Shrimp Soup",
+      "regionVi": "Bữa cơm Việt",
+      "regionEn": "Vietnamese Home Cooking",
+      "tagVi": "Giải nhiệt · Siêu nhẹ",
+      "tagEn": "Hydrating · Ultra Light",
+      "calories": 185,
+      "proteinG": 21,
+      "carbsG": 16,
+      "fatG": 3,
+      "imageUrl": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
+      "ingredientsVi": [
+        "Bí đao gọt vỏ cắt miếng vừa ăn (250g)",
+        "Tôm tươi bóc vỏ giã dập (100g)",
+        "Hành tím đập dập (1 củ)",
+        "Hành lá, rau mùi, tiêu trắng (15g)"
+      ],
+      "ingredientsEn": [
+        "Peeled sliced winter melon (250g)",
+        "Peeled roughly minced fresh shrimp (100g)",
+        "Crushed shallot (1)",
+        "Scallions, cilantro & white pepper (15g)"
+      ],
+      "stepsVi": "1. Đun sôi 550ml nước cùng hành tím đập dập, thả tôm tươi giã dập vào nấu cho ngọt nước.\n2. Vớt bọt sạch rồi cho bí đao vào nấu thêm 5 phút đến khi bí vừa trong mềm.\n3. Nêm nhạt, tắt bếp, rắc hành lá, rau mùi và tiêu trắng.",
+      "stepsEn": "1. Bring 550ml water with crushed shallot to a boil and add minced fresh shrimp.\n2. Skim foam, then add winter melon slices and cook 5 minutes until translucent.\n3. Season lightly, turn off heat, and garnish with scallions, cilantro, and white pepper."
+    },
+    {
+      "id": "vn-12",
+      "category": "LIGHT",
+      "nameVi": "Bún trộn rau củ thịt bò tái áp chảo",
+      "nameEn": "Seared Beef & Herb Vermicelli Bowl",
+      "regionVi": "Miền Nam",
+      "regionEn": "Southern Vietnam",
+      "tagVi": "Giàu sắt · Cân bằng",
+      "tagEn": "Iron Rich · Balanced",
+      "calories": 430,
+      "proteinG": 31,
+      "carbsG": 49,
+      "fatG": 11,
+      "imageUrl": "https://images.unsplash.com/photo-1559314809-0d155014e29e?w=800&q=80",
+      "ingredientsVi": [
+        "Thịt thăn bò thái mỏng (130g)",
+        "Bún tươi (120g)",
+        "Dưa leo, giá đỗ, xà lách, rau thơm (120g)",
+        "Sả băm, tỏi băm (15g)",
+        "Đậu phộng rang (10g)"
+      ],
+      "ingredientsEn": [
+        "Thinly sliced lean beef sirloin (130g)",
+        "Rice vermicelli (120g)",
+        "Cucumber, bean sprouts, lettuce & herbs (120g)",
+        "Minced lemongrass & garlic (15g)",
+        "Roasted peanuts (10g)"
+      ],
+      "stepsVi": "1. Ướp thịt bò nhanh với sả băm, tỏi và tiêu trong 10 phút.\n2. Xào lửa lớn cực nhanh trong 90 giây để thịt bò mềm ngọt không bị dai.\n3. Xếp rau sống, dưa leo, bún tươi vào tô lớn, đặt thịt bò nóng lên trên.\n4. Rắc đậu phộng rang và chan 2 thìa nước mắm chua ngọt pha nhạt.",
+      "stepsEn": "1. Marinate beef briefly with minced lemongrass, garlic, and pepper for 10 minutes.\n2. Flash-sear over high heat for 90 seconds so the beef stays tender.\n3. Assemble fresh greens, cucumber, and vermicelli in a bowl and top with hot beef.\n4. Finish with roasted peanuts and light lime fish sauce."
+    },
+    {
+      "id": "vn-13",
+      "category": "DRINK",
+      "nameVi": "Trà xanh gừng mật ong thanh lọc",
+      "nameEn": "Fresh Green Tea with Ginger & Honey",
+      "regionVi": "Toàn quốc",
+      "regionEn": "Nationwide",
+      "tagVi": "Chống oxy hóa · Tỉnh táo",
+      "tagEn": "Antioxidant · Focus",
+      "calories": 45,
+      "proteinG": 0,
+      "carbsG": 11,
+      "fatG": 0,
+      "imageUrl": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&q=80",
+      "ingredientsVi": [
+        "Lá trà xanh tươi hoặc trà Thái Nguyên (10g)",
+        "Gừng tươi thái lát mỏng (3 lát)",
+        "Mật ong nguyên chất (1 thìa cà phê)",
+        "Nước nóng 80°C (300ml)"
+      ],
+      "ingredientsEn": [
+        "Fresh green tea leaves (10g)",
+        "Thin slices of fresh ginger (3)",
+        "Raw honey (1 tsp)",
+        "Hot water at 80°C (300ml)"
+      ],
+      "stepsVi": "1. Tráng nhanh lá trà với nước ấm rồi bỏ nước đầu.\n2. Hãm trà cùng lát gừng tươi trong 300ml nước nóng 80°C khoảng 3 phút.\n3. Rót ra tách, chờ bớt nóng rồi khuấy thêm 1 thìa nhỏ mật ong.",
+      "stepsEn": "1. Rinse green tea leaves briefly with warm water and discard.\n2. Steep leaves with ginger slices in 300ml 80°C water for 3 minutes.\n3. Pour into a cup, let cool slightly, and stir in raw honey."
+    },
+    {
+      "id": "vn-14",
+      "category": "DRINK",
+      "nameVi": "Sữa hạt sen đậu xanh không đường",
+      "nameEn": "Unsweetened Lotus Seed & Mung Bean Milk",
+      "regionVi": "Truyền thống Việt",
+      "regionEn": "Traditional Vietnamese",
+      "tagVi": "Hỗ trợ giấc ngủ",
+      "tagEn": "Sleep Support",
+      "calories": 140,
+      "proteinG": 7,
+      "carbsG": 22,
+      "fatG": 3,
+      "imageUrl": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=800&q=80",
+      "ingredientsVi": [
+        "Hạt sen tươi bỏ tâm (40g)",
+        "Đậu xanh cà vỏ ngâm mềm (30g)",
+        "Lá dứa tươi (2 lá)",
+        "Nước lọc (400ml)"
+      ],
+      "ingredientsEn": [
+        "Fresh lotus seeds, de-cored (40g)",
+        "Soaked split mung beans (30g)",
+        "Fresh pandan leaves (2)",
+        "Filtered water (400ml)"
+      ],
+      "stepsVi": "1. Ngâm đậu xanh 2 giờ cho mềm, rửa sạch hạt sen bỏ tâm để không đắng.\n2. Hấp chín mềm hạt sen và đậu xanh cùng lá dứa.\n3. Xay nhuyễn với 400ml nước ấm, lọc mịn qua rây rồi đun sôi lăn tăn lại 2 phút. Uống ấm buổi tối giúp ngủ ngon.",
+      "stepsEn": "1. Soak mung beans for 2 hours and remove bitter cores from lotus seeds.\n2. Steam lotus seeds, mung beans, and pandan leaves until soft.\n3. Blend smoothly with 400ml warm water, strain, and simmer gently for 2 minutes. Great warm in the evening."
+    }
+  ]
+}

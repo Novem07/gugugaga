@@ -9,7 +9,7 @@ import com.vitalpulse.app.data.local.entity.VitalLogEntity
 
 @Database(
     entities = [VitalLogEntity::class, SavedMealEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class VitalPulseDatabase : RoomDatabase() {

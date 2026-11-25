@@ -1,65 +1,63 @@
 # VitalPulse – Android Health & Wellness Tracker
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?logo=kotlin&logoColor=white)
-![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
-![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-0D9488)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-1C6B57?logo=jetpackcompose&logoColor=white)
+![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-1C6B57)
 ![Min SDK](https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-3DDC84?logo=android&logoColor=white)
 ![Target SDK](https://img.shields.io/badge/Target%20SDK-35-3DDC84?logo=android&logoColor=white)
 
-**VitalPulse** is a modern, offline-first Android Health & Wellness application built 100% with **Kotlin** and **Jetpack Compose**. It demonstrates clean MVVM architecture, reactive Kotlin Flows, custom Compose Canvas visualizations, RESTful API integration, local persistence, dependency injection, and unit testing.
+**VitalPulse** is a minimal, editorial-style Android Health & Wellness application built 100% with **Kotlin** and **Jetpack Compose**. Designed with a restrained, distraction-free color system (warm neutral surfaces + single Sage Forest accent), it combines real hardware step tracking, overnight sleep session tracking, custom Compose Canvas visualizations, and a bilingual Vietnamese healthy nutrition REST API.
 
-> **[Download Demo APK (v1.0.0)](https://github.com/Novem07/VitalPulse-Android/releases/tag/v1.0.0)** — Install directly on Android 8.0+ (sample 7-day data is pre-seeded on first launch).
+> **[Download Demo APK (v2.0.0)](https://github.com/Novem07/VitalPulse-Android/releases/tag/v2.0.0)** — Install directly on Android 8.0+ (Vietnamese default with instant English switch; 7-day sample history seeded on first launch).
 
 ---
 
 ## Screenshots
 
-| Today Dashboard (Light) | Health Trends (Canvas Charts) | Healthy Nutrition (Live API) |
+| Today Dashboard (Light) | Health Trends (Canvas Charts) | Vietnamese Healthy Meals (REST API) |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/01_today_light.png" width="250" alt="Today Dashboard Light" /> | <img src="docs/screenshots/02_trends_light.png" width="250" alt="Health Trends Charts" /> | <img src="docs/screenshots/03_nutrition_light.png" width="250" alt="Healthy Nutrition Feed" /> |
+| <img src="docs/screenshots/01_today_light.png" width="250" alt="Today Dashboard Light" /> | <img src="docs/screenshots/02_trends_light.png" width="250" alt="Health Trends Charts" /> | <img src="docs/screenshots/03_nutrition_light.png" width="250" alt="Vietnamese Healthy Meals" /> |
 
-| Meal Details & Logging | Profile, Goals & BMI Gauge | Today Dashboard (Dark Mode) |
+| Dish Details & Macros | Profile, Language & Theme | Today Dashboard (Dark Mode) |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/04_meal_detail_light.png" width="250" alt="Meal Details" /> | <img src="docs/screenshots/05_profile_light.png" width="250" alt="Profile and Goals" /> | <img src="docs/screenshots/06_today_dark.png" width="250" alt="Today Dashboard Dark" /> |
+| <img src="docs/screenshots/04_meal_detail_light.png" width="250" alt="Meal Details and Macros" /> | <img src="docs/screenshots/05_profile_light.png" width="250" alt="Profile and Settings" /> | <img src="docs/screenshots/06_today_dark.png" width="250" alt="Today Dashboard Dark" /> |
 
 ---
 
 ## Key Features
 
-### 1. Daily Wellness Dashboard (`Today`)
-- **Dynamic Wellness Readiness Score (0–100)**: Computed by a pure domain UseCase weighting hydration (30%), sleep (30%), resting heart rate (20%), and daily steps (20%).
-- **AI Wellness Coach Card**: Contextual recommendations prioritized dynamically from today's vitals and personal targets.
-- **Animated Hydration Ring (Compose Canvas)**: Smooth arc animation with one-tap `+250 ml` / `+500 ml` quick logging.
-- **Interactive Vital Logging & Undo**: Log Water, Heart Rate (BPM), Sleep, and Steps via a validated `ModalBottomSheet`, and delete entries with an `Undo` Snackbar backed by Room.
+### 1. Daily Health Overview & Live Sensors (`Today` / `Hôm nay`)
+- **Daily Readiness Score (0–100)**: Pure domain UseCase weighting hydration (30%), sleep (30%), resting heart rate (20%), and steps (20%), paired with a clean 4-bar breakdown and contextual daily guidance.
+- **Real Hardware Step Counter**: Integrates Android's ultra low-power `Sensor.TYPE_STEP_COUNTER` (with `TYPE_STEP_DETECTOR` fallback) wrapped in a cold Kotlin `callbackFlow`, complete with Android 10+ `ACTIVITY_RECOGNITION` runtime permission flow and daily DataStore baseline persistence (handles mid-day reboots & manual fallback).
+- **Overnight Sleep Tracker**: Tap **Bắt đầu ngủ / Start Sleep** at bedtime (persists start timestamp in DataStore so it survives app restarts overnight), view live ticking elapsed sleep time, and tap **Đã thức dậy / I'm Awake** to compute and record exact sleep hours to Room — plus a **Manual Entry** option if forgotten.
+- **Hydration & Vital Journal**: Animated Compose Canvas hydration ring with quick `+250 ml` / `+500 ml` logging, validated bottom-sheet entry for vitals, and grouped daily journal with delete + `Undo` Snackbar.
 
-### 2. Health Trends & Custom Canvas Charts (`Trends`)
-- **Interactive Period Switching (`7D` / `14D` / `30D`)**: Powered by reactive `StateFlow` + `flatMapLatest`.
-- **Heart Rate Trend Line Chart**: Custom Jetpack Compose `Canvas` cubic Bezier curve with vertical gradient fill and reference gridlines.
-- **Hydration Bar Chart**: Custom `Canvas` rounded bars with dashed daily goal reference line and goal-achievement highlights.
-- **KPI Summary**: Average BPM, Average Hydration, Average Sleep, and Goal Streak tracking.
+### 2. Health Trends & Custom Canvas Charts (`Trends` / `Xu hướng`)
+- **Segmented Period Selector (`7D` / `14D` / `30D`)**: Driven reactively by `StateFlow` + `flatMapLatest`.
+- **Custom Compose Canvas Visualizations**: Smooth cubic Bezier heart rate curve and daily hydration bar chart with dashed goal line, optimized by hoisting `Stroke`, `PathEffect`, and date formatting out of draw loops.
+- **KPI Metrics**: Average BPM, Average Hydration, Average Sleep, and active Hydration Streak.
 
-### 3. Healthy Nutrition Discovery (`Nutrition` & `Meal Detail`)
-- **Live RESTful API Integration**: Powered by [TheMealDB API](https://www.themealdb.com/) using **Retrofit + OkHttp + Kotlinx Serialization** (zero API key required).
-- **Real-time Debounced Search**: `StateFlow` + `debounce(350ms)` + `distinctUntilChanged()` + `flatMapLatest` prevents redundant network requests.
-- **Complete UI State Handling**: Custom animated Shimmer loading skeletons, Error state with Retry, Empty state, and smooth Coil 3 async image loading.
-- **Offline Bookmarking & Logging**: Save favorite recipes locally in **Room** (synced reactively across screens) and log meal calories directly into Today's vitals.
+### 3. Vietnamese Healthy Nutrition (`Nutrition` / `Thực đơn`)
+- **RESTful API + Offline Resilience**: Fetches curated healthy Vietnamese dishes (Phở gà ta ít béo, Gỏi cuốn tôm thịt, Cơm gạo lứt ức gà, Canh chua cá lóc, Bún chả cá thác lác, Cháo cá hồi bí đỏ, etc.) via **Retrofit + OkHttp + Kotlinx Serialization** with bundled offline fallback and **Room** bookmarks.
+- **Vietnamese Diacritic-Insensitive Debounced Search**: Typing `"pho ga"` or `"canh chua"` matches accented Vietnamese names seamlessly via Unicode `Normalizer` + `Flow.debounce(250ms)`.
+- **Complete Nutrition Detail**: Hero photo via Coil 3, full macro breakdown (Calories, Protein, Carbs, Fat), localized ingredients & preparation steps, offline bookmarking, and one-tap logging into Today's journal.
 
-### 4. Profile, Goals & Production Readiness (`Profile`)
-- **Preferences DataStore**: Persists user goals (Water, Sleep, Steps), body metrics (Height, Weight), and live **BMI Gauge Bar**.
-- **Light / Dark / System Theme**: Instant reactive theme switching persisted across restarts.
-- **Internationalization (i18n)**: Full English (`values`) and Vietnamese (`values-vi`) string resources.
-- **Analytics Abstraction**: `AnalyticsTracker` interface with a live in-app event inspector — designed to plug in `FirebaseAnalytics` without changing any ViewModel or UI code.
+### 4. Instant Localization, Adaptive Theme & Production Readiness (`Profile` / `Hồ sơ`)
+- **Vietnamese Default + Instant English Toggle**: Powered by `@Immutable` `AppStrings` via `CompositionLocalProvider` — switches the entire UI, charts, dates, and insights instantaneously without Activity recreation.
+- **System-Synced Light & Dark Mode**: Defaults to Android System theme (`ThemeMode.SYSTEM`) with manual Light/Dark override and automatic status/navigation bar contrast syncing via `WindowCompat`.
+- **Live BMI Gauge & Goals**: Editable personal targets persisted in Jetpack DataStore Preferences.
+- **Firebase-Ready Analytics Abstraction**: `AnalyticsTracker` interface with an in-app debug event inspector, decoupled via Hilt DI.
 
 ---
 
-## Architecture
+## Architecture & Performance
 
 VitalPulse follows **MVVM + Clean Architecture** with **Unidirectional Data Flow (UDF)**:
 
 ```text
 ┌────────────────────────────────────────────────────────────────┐
 │                          UI Layer                              │
-│  Jetpack Compose Screens + Custom Canvas + Type-Safe NavHost   │
+│  Jetpack Compose (@Immutable States) · Canvas · Type-Safe Nav  │
 │         ▲ StateFlow<UiState>            │ User Intents         │
 │         │                               ▼                      │
 │     ViewModels (Hilt + viewModelScope + Flow operators)        │
@@ -73,66 +71,38 @@ VitalPulse follows **MVVM + Clean Architecture** with **Unidirectional Data Flow
                            │
 ┌──────────────────────────▼─────────────────────────────────────┐
 │                         Data Layer                             │
-│   Room Database       Retrofit + OkHttp      DataStore Prefs   │
-│  (VitalLogs, Meals)    (TheMealDB API)      (Goals & Theme)    │
+│  Room Database   Retrofit + OkHttp   DataStore   Step Sensor   │
+│ (Logs, Bookmarks) (VN Meals API)    (Goals/Sleep) (callbackFlow)│
 └────────────────────────────────────────────────────────────────┘
 ```
+
+### Compose Performance Practices Applied
+- `@Immutable` annotations on UI state & domain display models for Compose compiler skippability.
+- `remember` for `Stroke`, `PathEffect`, and chart ranges outside `Canvas` draw scopes.
+- Stable `key`s across all `LazyColumn` and `LazyRow` items.
+- Lifecycle-aware state collection via `collectAsStateWithLifecycle()` and `SharingStarted.WhileSubscribed(5_000)`.
 
 ---
 
 ## Tech Stack
 
-| Category | Libraries & Tools |
+| Category | Libraries & APIs |
 | :--- | :--- |
-| **Language** | Kotlin 2.1, Coroutines, Flow (`StateFlow`, `Channel`, `combine`, `flatMapLatest`, `debounce`) |
-| **UI** | Jetpack Compose (BOM 2025.04), Material 3, Custom Canvas, Animated Shimmer |
+| **Language** | Kotlin 2.1, Coroutines, Flow (`StateFlow`, `Channel`, `callbackFlow`, `combine`, `flatMapLatest`, `debounce`) |
+| **UI** | Jetpack Compose (BOM 2025.04), Material 3, Custom Canvas, Editorial Hairline Design |
 | **Navigation** | Navigation Compose 2.8 (Type-Safe `@Serializable` Routes) |
-| **DI** | Dagger Hilt (with KSP) |
-| **Local Storage** | Room Database 2.7 (KSP), Jetpack DataStore Preferences |
+| **DI** | Dagger Hilt (KSP) |
+| **Persistence** | Room Database 2.7 (KSP), Jetpack DataStore Preferences |
+| **Hardware** | Android `SensorManager` (`TYPE_STEP_COUNTER` / `TYPE_STEP_DETECTOR`), `ACTIVITY_RECOGNITION` |
 | **Networking** | Retrofit 2.11, OkHttp 4.12, Kotlinx Serialization |
 | **Images** | Coil 3 (`coil-compose`, `coil-network-okhttp`) |
-| **Testing** | JUnit 4, `kotlinx-coroutines-test`, Turbine, MockK |
-
----
-
-## Project Structure
-
-```text
-app/src/main/java/com/vitalpulse/app/
-├── core/
-│   ├── analytics/       # AnalyticsTracker interface & DefaultAnalyticsTracker (Firebase-ready)
-│   ├── common/          # AppResult<T>, safeApiCall (CancellationException-safe), DateUtils
-│   └── di/              # Hilt Modules (DatabaseModule, NetworkModule, AppModule)
-├── domain/
-│   ├── model/           # Pure Kotlin domain models (HealthModels, MealModels, UserProfile)
-│   ├── repository/      # Repository contracts
-│   └── usecase/         # Business logic (WellnessScore, HealthInsight)
-├── data/
-│   ├── local/           # Room Database, DAOs, Entities
-│   ├── remote/          # Retrofit MealDbApi & Kotlinx Serialization DTOs
-│   ├── preferences/     # DataStore Preferences implementation
-│   └── repository/      # Repository implementations + first-launch 7-day sample seeder
-└── ui/
-    ├── theme/           # Material 3 Light/Dark color schemes & typography
-    ├── navigation/      # Type-safe Routes & VitalPulseNavHost
-    ├── components/      # Custom Compose Canvas Charts, Shimmer, State Cards
-    ├── home/            # Dashboard Screen, ViewModel, LogVitalSheet
-    ├── trends/          # Analytics Trends Screen & ViewModel
-    ├── nutrition/       # Nutrition Feed, Meal Detail Screen & ViewModels
-    └── profile/         # Goals, BMI Gauge, Theme Switcher & Analytics Inspector
-```
+| **Testing** | JUnit 4, `kotlinx-coroutines-test`, Turbine, MockK (**13/13 unit tests passing**) |
 
 ---
 
 ## Build & Run
 
-1. Open the project in **Android Studio** (Ladybug / Meerkat or newer, JDK 17+).
-2. Sync Gradle and run the `app` configuration on an Android 8.0+ emulator or physical device.
-3. Or build and run unit tests from the terminal:
-
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug
 ```
-
-> **Note:** On first launch, VitalPulse seeds 7 days of realistic sample health entries automatically so the Dashboard and Trends charts are populated right away.

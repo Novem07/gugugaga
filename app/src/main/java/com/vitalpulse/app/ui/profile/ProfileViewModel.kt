@@ -1,9 +1,11 @@
 package com.vitalpulse.app.ui.profile
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vitalpulse.app.core.analytics.AnalyticsEvent
 import com.vitalpulse.app.core.analytics.AnalyticsTracker
+import com.vitalpulse.app.domain.model.AppLanguage
 import com.vitalpulse.app.domain.model.ThemeMode
 import com.vitalpulse.app.domain.model.UserProfile
 import com.vitalpulse.app.domain.repository.UserPreferencesRepository
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Immutable
 data class ProfileUiState(
     val profile: UserProfile = UserProfile(),
     val recentAnalyticsEvents: List<AnalyticsEvent> = emptyList()
@@ -43,13 +46,20 @@ class ProfileViewModel @Inject constructor(
     )
 
     fun onScreenVisible() {
-        analyticsTracker.trackScreen("profile_goals")
+        analyticsTracker.trackScreen("profile_settings")
     }
 
     fun updateThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
             userPreferencesRepository.updateThemeMode(mode)
             analyticsTracker.trackEvent("theme_changed", mapOf("mode" to mode.name))
+        }
+    }
+
+    fun updateLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            userPreferencesRepository.updateLanguage(language)
+            analyticsTracker.trackEvent("language_changed", mapOf("lang" to language.code))
         }
     }
 
@@ -64,7 +74,10 @@ class ProfileViewModel @Inject constructor(
                     "steps_goal" to updated.stepsGoal.toString()
                 )
             )
-            _snackbarMessages.send("Profile & health goals saved")
+            _snackbarMessages.send(
+                if (updated.language == AppLanguage.VI) "Đã lưu hồ sơ & mục tiêu"
+                else "Profile & targets saved"
+            )
         }
     }
 }

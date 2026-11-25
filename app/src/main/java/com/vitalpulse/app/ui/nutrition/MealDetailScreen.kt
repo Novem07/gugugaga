@@ -3,8 +3,6 @@ package com.vitalpulse.app.ui.nutrition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,39 +19,44 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.vitalpulse.app.R
+import com.vitalpulse.app.ui.components.EditorialCard
 import com.vitalpulse.app.ui.components.ErrorStateCard
 import com.vitalpulse.app.ui.components.ShimmerBox
+import com.vitalpulse.app.ui.theme.LocalStrings
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealDetailScreen(
     onBack: () -> Unit,
     viewModel: MealDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val strings = LocalStrings.current
+    val lang = strings.language
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -62,17 +65,25 @@ fun MealDetailScreen(
         }
     }
 
-    val savedState = (uiState as? MealDetailUiState.Success)?.meal?.isSaved == true
+    val loadedMeal = (uiState as? MealDetailUiState.Success)?.meal
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 title = {
-                    val title = (uiState as? MealDetailUiState.Success)?.meal?.name ?: "Meal Details"
-                    Text(text = title, maxLines = 1)
+                    Text(
+                        text = loadedMeal?.name(lang) ?: strings.nutritionTitle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleLarge
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -80,12 +91,16 @@ fun MealDetailScreen(
                     }
                 },
                 actions = {
-                    if (uiState is MealDetailUiState.Success) {
+                    if (loadedMeal != null) {
                         IconButton(onClick = viewModel::toggleBookmark) {
                             Icon(
-                                imageVector = if (savedState) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                contentDescription = "Bookmark meal",
-                                tint = if (savedState) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                imageVector = if (loadedMeal.isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                contentDescription = "Save",
+                                tint = if (loadedMeal.isSaved) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
                             )
                         }
                     }
@@ -104,9 +119,9 @@ fun MealDetailScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        ShimmerBox(modifier = Modifier.fillMaxWidth().height(220.dp))
+                        ShimmerBox(modifier = Modifier.fillMaxWidth().height(210.dp))
                         ShimmerBox(modifier = Modifier.fillMaxWidth().height(28.dp))
-                        ShimmerBox(modifier = Modifier.fillMaxWidth().height(120.dp))
+                        ShimmerBox(modifier = Modifier.fillMaxWidth().height(110.dp))
                     }
                 }
 
@@ -125,96 +140,119 @@ fun MealDetailScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        item {
+                        item(key = "hero") {
                             AsyncImage(
-                                model = meal.thumbnailUrl,
-                                contentDescription = meal.name,
+                                model = meal.imageUrl,
+                                contentDescription = meal.name(lang),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(220.dp)
-                                    .clip(RoundedCornerShape(22.dp))
+                                    .height(215.dp)
+                                    .clip(RoundedCornerShape(16.dp))
                             )
                         }
 
-                        item {
-                            Text(
-                                text = meal.name,
-                                style = MaterialTheme.typography.headlineMedium
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SuggestionChip(onClick = {}, label = { Text(meal.wellnessTag) })
-                                SuggestionChip(onClick = {}, label = { Text("~${meal.estimatedCalories} kcal") })
-                                SuggestionChip(onClick = {}, label = { Text(meal.area) })
+                        item(key = "meta") {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = "${meal.tag(lang)} · ${meal.region(lang)}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = meal.name(lang),
+                                    style = MaterialTheme.typography.headlineMedium
+                                )
                             }
                         }
 
-                        item {
+                        item(key = "macros") {
+                            EditorialCard(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 14.dp, horizontal = 12.dp),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    MacroColumn("Calo", "${meal.calories}", "kcal")
+                                    MacroColumn(strings.proteinLabel, "${meal.proteinG}", "g")
+                                    MacroColumn(strings.carbsLabel, "${meal.carbsG}", "g")
+                                    MacroColumn(strings.fatLabel, "${meal.fatG}", "g")
+                                }
+                            }
+                        }
+
+                        item(key = "cta") {
                             Button(
                                 onClick = viewModel::logMealToToday,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(14.dp)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text(stringResource(R.string.log_meal_today))
+                                Text(strings.logMealToday)
                             }
                         }
 
-                        if (meal.ingredients.isNotEmpty()) {
-                            item {
-                                Text(
-                                    text = stringResource(R.string.ingredients),
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    meal.ingredients.forEach { ing ->
-                                        Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = MaterialTheme.colorScheme.surfaceVariant
-                                        ) {
-                                            val text = if (ing.measure.isNotBlank()) {
-                                                "${ing.name} (${ing.measure})"
-                                            } else ing.name
-                                            Text(
-                                                text = text,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        item(key = "ingredients") {
+                            Text(
+                                text = strings.ingredientsTitle,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            EditorialCard(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                                    meal.ingredients(lang).forEachIndexed { idx, ing ->
+                                        if (idx > 0) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 16.dp),
+                                                color = MaterialTheme.colorScheme.outlineVariant
                                             )
                                         }
+                                        Text(
+                                            text = ing,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                                        )
                                     }
                                 }
                             }
                         }
 
-                        if (meal.instructions.isNotBlank()) {
-                            item {
+                        item(key = "steps") {
+                            Text(
+                                text = strings.stepsTitleDetail,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            EditorialCard(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = stringResource(R.string.instructions),
-                                    style = MaterialTheme.typography.titleLarge
+                                    text = meal.steps(lang),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(16.dp)
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    tonalElevation = 1.dp
-                                ) {
-                                    Text(
-                                        text = meal.instructions,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        modifier = Modifier.padding(16.dp)
-                                    )
-                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MacroColumn(label: String, value: String, unit: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(
+            text = "$value $unit",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }

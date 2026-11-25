@@ -1,7 +1,11 @@
 package com.vitalpulse.app.ui.home
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,64 +20,64 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vitalpulse.app.R
 import com.vitalpulse.app.core.common.DateUtils
 import com.vitalpulse.app.domain.model.HealthInsight
 import com.vitalpulse.app.domain.model.VitalLog
 import com.vitalpulse.app.domain.model.VitalType
 import com.vitalpulse.app.domain.model.WellnessScore
+import com.vitalpulse.app.ui.components.EditorialCard
 import com.vitalpulse.app.ui.components.EmptyStateCard
 import com.vitalpulse.app.ui.components.HydrationProgressRing
 import com.vitalpulse.app.ui.components.wellnessLevelColor
-import com.vitalpulse.app.ui.components.wellnessLevelLabel
-import com.vitalpulse.app.ui.theme.ActivityAmber
-import com.vitalpulse.app.ui.theme.HeartRose
-import com.vitalpulse.app.ui.theme.HydrationBlue
-import com.vitalpulse.app.ui.theme.SleepIndigo
-import com.vitalpulse.app.ui.theme.TealPrimary
-import com.vitalpulse.app.ui.theme.WellnessEmerald
+import com.vitalpulse.app.ui.theme.LocalDataColors
+import com.vitalpulse.app.ui.theme.LocalStrings
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -81,8 +85,14 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val strings = LocalStrings.current
     val snackbarHostState = remember { SnackbarHostState() }
     var sheetVitalType by remember { mutableStateOf<VitalType?>(null) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = viewModel::onStepPermissionResult
+    )
 
     LaunchedEffect(Unit) {
         viewModel.onScreenVisible()
@@ -94,7 +104,7 @@ fun HomeScreen(
                 is HomeUiEvent.ShowMessage -> {
                     val result = snackbarHostState.showSnackbar(
                         message = event.message,
-                        actionLabel = if (event.canUndo) "Undo" else null,
+                        actionLabel = if (event.canUndo) strings.undo else null,
                         duration = SnackbarDuration.Short
                     )
                     if (result == SnackbarResult.ActionPerformed && event.canUndo) {
@@ -107,14 +117,17 @@ fun HomeScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { sheetVitalType = VitalType.HEART_RATE },
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = RoundedCornerShape(16.dp),
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp)
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.log_vital))
+                Icon(Icons.Rounded.Add, contentDescription = strings.logVitalTitle)
             }
         }
     ) { innerPadding ->
@@ -123,63 +136,118 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 92.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                DashboardHeader(
+            item(key = "header") {
+                EditorialHeader(
                     userName = uiState.profile.displayName,
-                    dateLabel = uiState.todayDateLabel,
-                    score = uiState.wellnessScore
+                    dateLabel = uiState.todayDateLabel
                 )
             }
 
-            item {
-                AiCoachInsightCard(insight = uiState.insight)
+            item(key = "readiness") {
+                ReadinessSummaryCard(
+                    score = uiState.wellnessScore,
+                    insight = uiState.insight
+                )
             }
 
-            item {
-                HydrationHeroCard(
+            item(key = "hydration") {
+                HydrationCard(
                     currentMl = uiState.summary.totalWaterMl,
                     goalMl = uiState.profile.waterGoalMl,
                     onQuickAdd = viewModel::quickAddWater
                 )
             }
 
-            item {
-                MetricsGridSection(
-                    heartRateBpm = uiState.summary.latestHeartRateBpm,
-                    sleepHours = uiState.summary.sleepHours,
-                    sleepGoal = uiState.profile.sleepGoalHours,
-                    steps = uiState.summary.totalSteps,
-                    stepsGoal = uiState.profile.stepsGoal,
-                    bmi = uiState.profile.bmi,
-                    bmiCategory = uiState.profile.bmiCategory.label,
-                    onMetricClick = { sheetVitalType = it }
+            item(key = "sleep_tracker") {
+                SleepTrackerCard(
+                    loggedSleepHours = uiState.summary.sleepHours,
+                    sleepGoalHours = uiState.profile.sleepGoalHours,
+                    activeSleepStartMillis = uiState.activeSleepStartMillis,
+                    onStartSleep = viewModel::startSleep,
+                    onWakeUp = viewModel::finishSleep,
+                    onCancelSleep = viewModel::cancelSleep,
+                    onManualEntry = { sheetVitalType = VitalType.SLEEP }
                 )
             }
 
-            item {
+            item(key = "steps_card") {
+                StepsLiveCard(
+                    steps = uiState.summary.totalSteps,
+                    goal = uiState.profile.stepsGoal,
+                    hasSensor = uiState.hasHardwareStepSensor,
+                    isAuthorized = uiState.isStepSensorAuthorized,
+                    onRequestPermission = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+                        }
+                    },
+                    onManualLog = { sheetVitalType = VitalType.STEPS }
+                )
+            }
+
+            item(key = "heart_bmi_row") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    CompactVitalTile(
+                        title = strings.heartRate,
+                        value = uiState.summary.latestHeartRateBpm?.let { "$it bpm" } ?: "—",
+                        subtitle = when (uiState.summary.latestHeartRateBpm) {
+                            null -> strings.tapToLog
+                            in 55..85 -> strings.heartRateRestingNormal
+                            else -> strings.heartRateCheckTrend
+                        },
+                        dotColor = LocalDataColors.current.heart,
+                        onClick = { sheetVitalType = VitalType.HEART_RATE },
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    CompactVitalTile(
+                        title = strings.bmiTitle,
+                        value = if (uiState.profile.bmi > 0) "${uiState.profile.bmi}" else "—",
+                        subtitle = strings.bmiLabel(uiState.profile.bmiCategory),
+                        dotColor = LocalDataColors.current.positive,
+                        onClick = null,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            item(key = "logs_title") {
                 Text(
-                    text = stringResource(R.string.recent_logs),
+                    text = strings.recentLogs,
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
                 )
             }
 
             if (uiState.todayLogs.isEmpty()) {
-                item {
+                item(key = "empty_logs") {
                     EmptyStateCard(
-                        title = "Ready to track",
-                        subtitle = stringResource(R.string.no_logs_today),
+                        title = strings.recentLogs,
+                        subtitle = strings.noLogsToday,
                         icon = Icons.Rounded.Favorite
                     )
                 }
             } else {
-                items(items = uiState.todayLogs, key = { it.id }) { log ->
-                    VitalLogItemCard(
-                        log = log,
-                        onDelete = { viewModel.deleteLog(log) }
-                    )
+                item(key = "logs_card") {
+                    EditorialCard(modifier = Modifier.fillMaxWidth()) {
+                        uiState.todayLogs.forEachIndexed { idx, log ->
+                            if (idx > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
+                            }
+                            VitalLogRow(
+                                log = log,
+                                onDelete = { viewModel.deleteLog(log) }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -197,119 +265,165 @@ fun HomeScreen(
 }
 
 @Composable
-private fun DashboardHeader(
+private fun EditorialHeader(
     userName: String,
-    dateLabel: String,
-    score: WellnessScore
+    dateLabel: String
 ) {
+    val strings = LocalStrings.current
     val greeting = when (DateUtils.currentHourOfDay()) {
-        in 5..11 -> stringResource(R.string.greeting_morning)
-        in 12..17 -> stringResource(R.string.greeting_afternoon)
-        else -> stringResource(R.string.greeting_evening)
+        in 5..11 -> strings.greetingMorning
+        in 12..17 -> strings.greetingAfternoon
+        else -> strings.greetingEvening
     }
-    val scoreColor = wellnessLevelColor(score.level)
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Text(
+            text = dateLabel,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = "$greeting, $userName",
+            style = MaterialTheme.typography.headlineLarge
+        )
+    }
+}
+
+@Composable
+private fun ReadinessSummaryCard(
+    score: WellnessScore,
+    insight: HealthInsight
+) {
+    val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
+    val levelColor = wellnessLevelColor(score.level)
+
+    EditorialCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = strings.dailyOverview,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = "${score.overall}",
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = strings.scoreOutOf100,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 5.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(levelColor)
+                        )
+                        Text(
+                            text = strings.wellnessLabel(score.level),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = levelColor
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.width(126.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MiniScoreBar(strings.vitalShortChip(VitalType.WATER), score.hydrationScore, dataColors.water)
+                    MiniScoreBar(strings.vitalShortChip(VitalType.SLEEP), score.sleepScore, dataColors.sleep)
+                    MiniScoreBar(strings.vitalShortChip(VitalType.HEART_RATE), score.heartRateScore, dataColors.heart)
+                    MiniScoreBar(strings.vitalShortChip(VitalType.STEPS), score.activityScore, dataColors.steps)
+                }
+            }
+
+            if (insight.message.isNotBlank()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = insight.title,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = insight.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniScoreBar(label: String, score: Int, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Text(
-                text = dateLabel,
-                style = MaterialTheme.typography.labelLarge,
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "$greeting, $userName",
-                style = MaterialTheme.typography.headlineMedium
+                text = "$score%",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
-
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = scoreColor.copy(alpha = 0.14f)
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "${score.overall}",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = scoreColor,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = wellnessLevelLabel(score.level),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scoreColor
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AiCoachInsightCard(insight: HealthInsight) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = Color.Transparent
-    ) {
-        Box(
+        LinearProgressIndicator(
+            progress = { (score / 100f).coerceIn(0f, 1f) },
             modifier = Modifier
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(TealPrimary, Color(0xFF0F766E))
-                    )
-                )
-                .padding(18.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = Color(0xFFCCFBF1),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.smart_coach_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFFCCFBF1)
-                    )
-                }
-                Text(
-                    text = insight.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White
-                )
-                Text(
-                    text = insight.message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.9f)
-                )
-            }
-        }
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp)),
+            color = color,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            strokeCap = StrokeCap.Round
+        )
     }
 }
 
 @Composable
-private fun HydrationHeroCard(
+private fun HydrationCard(
     currentMl: Int,
     goalMl: Int,
     onQuickAdd: (Int) -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
-    ) {
+    val strings = LocalStrings.current
+    val remaining = (goalMl - currentMl).coerceAtLeast(0)
+
+    EditorialCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -319,40 +433,35 @@ private fun HydrationHeroCard(
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WaterDrop,
-                        contentDescription = null,
-                        tint = HydrationBlue,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.hydration_title),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-
-                val remaining = (goalMl - currentMl).coerceAtLeast(0)
                 Text(
-                    text = if (remaining == 0) "Daily goal reached!" else "$remaining ml left today",
+                    text = strings.hydrationTitle,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = if (remaining == 0) strings.waterGoalReached else strings.waterRemaining(remaining),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
+                Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AssistChip(
+                    OutlinedButton(
                         onClick = { onQuickAdd(250) },
-                        label = { Text("+250 ml") }
-                    )
-                    AssistChip(
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text("+250 ml", style = MaterialTheme.typography.labelLarge)
+                    }
+                    OutlinedButton(
                         onClick = { onQuickAdd(500) },
-                        label = { Text("+500 ml") }
-                    )
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text("+500 ml", style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
 
@@ -361,201 +470,375 @@ private fun HydrationHeroCard(
             HydrationProgressRing(
                 currentMl = currentMl,
                 goalMl = goalMl,
-                size = 122.dp
+                size = 104.dp
             )
         }
     }
 }
 
 @Composable
-private fun MetricsGridSection(
-    heartRateBpm: Int?,
-    sleepHours: Double,
-    sleepGoal: Double,
-    steps: Int,
-    stepsGoal: Int,
-    bmi: Double,
-    bmiCategory: String,
-    onMetricClick: (VitalType) -> Unit
+private fun SleepTrackerCard(
+    loggedSleepHours: Double,
+    sleepGoalHours: Double,
+    activeSleepStartMillis: Long?,
+    onStartSleep: () -> Unit,
+    onWakeUp: () -> Unit,
+    onCancelSleep: () -> Unit,
+    onManualEntry: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            MetricTile(
-                title = stringResource(R.string.heart_rate),
-                value = heartRateBpm?.let { "$it bpm" } ?: "-- bpm",
-                subtitle = when (heartRateBpm) {
-                    null -> "Tap to log"
-                    in 55..85 -> "Resting Normal"
-                    else -> "Check trend"
-                },
-                icon = Icons.Rounded.Favorite,
-                accentColor = HeartRose,
-                onClick = { onMetricClick(VitalType.HEART_RATE) },
-                modifier = Modifier.weight(1f)
-            )
+    val strings = LocalStrings.current
+    val sleepColor = LocalDataColors.current.sleep
+    val isSleeping = activeSleepStartMillis != null
 
-            MetricTile(
-                title = stringResource(R.string.sleep),
-                value = if (sleepHours > 0) "${"%.1f".format(sleepHours)} hrs" else "-- hrs",
-                subtitle = "Goal ${"%.1f".format(sleepGoal)} hrs",
-                icon = Icons.Rounded.Bedtime,
-                accentColor = SleepIndigo,
-                onClick = { onMetricClick(VitalType.SLEEP) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            MetricTile(
-                title = stringResource(R.string.steps),
-                value = "%,d".format(steps),
-                subtitle = "Goal %,d".format(stepsGoal),
-                icon = Icons.Rounded.DirectionsWalk,
-                accentColor = ActivityAmber,
-                onClick = { onMetricClick(VitalType.STEPS) },
-                modifier = Modifier.weight(1f)
-            )
-
-            MetricTile(
-                title = stringResource(R.string.bmi),
-                value = if (bmi > 0) "$bmi" else "--",
-                subtitle = bmiCategory,
-                icon = Icons.Rounded.MonitorWeight,
-                accentColor = WellnessEmerald,
-                onClick = null,
-                modifier = Modifier.weight(1f)
-            )
+    var nowMillis by remember(activeSleepStartMillis) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(activeSleepStartMillis) {
+        if (activeSleepStartMillis != null) {
+            while (true) {
+                nowMillis = System.currentTimeMillis()
+                delay(1_000L)
+            }
         }
     }
-}
 
-@Composable
-private fun MetricTile(
-    title: String,
-    value: String,
-    subtitle: String,
-    icon: ImageVector,
-    accentColor: Color,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+    EditorialCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = if (isSleeping) sleepColor.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outlineVariant
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isSleeping) Icons.Rounded.Bedtime else Icons.Rounded.WbSunny,
+                        contentDescription = null,
+                        tint = sleepColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = strings.sleepTitle,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                Text(
+                    text = if (loggedSleepHours > 0) {
+                        "${"%.1f".format(loggedSleepHours)} ${strings.hoursUnit} · ${strings.sleepGoalFormat(sleepGoalHours)}"
+                    } else {
+                        strings.sleepGoalFormat(sleepGoalHours)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium,
-                color = accentColor
-            )
+
+            if (isSleeping && activeSleepStartMillis != null) {
+                val elapsed = (nowMillis - activeSleepStartMillis).coerceAtLeast(0L)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = strings.sleepTrackingActive(DateUtils.formatTime(activeSleepStartMillis)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = sleepColor
+                    )
+                    Text(
+                        text = DateUtils.formatElapsedDuration(elapsed, strings.language),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = onWakeUp,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = sleepColor,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(strings.sleepWakeUpBtn)
+                    }
+                    TextButton(onClick = onCancelSleep) {
+                        Text(
+                            text = strings.sleepCancelBtn,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = onStartSleep,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Bedtime,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(strings.sleepStartBtn)
+                    }
+
+                    OutlinedButton(
+                        onClick = onManualEntry,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Text(strings.sleepManualBtn)
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun VitalLogItemCard(
-    log: VitalLog,
-    onDelete: () -> Unit
+private fun StepsLiveCard(
+    steps: Int,
+    goal: Int,
+    hasSensor: Boolean,
+    isAuthorized: Boolean,
+    onRequestPermission: () -> Unit,
+    onManualLog: () -> Unit
 ) {
-    val (icon, tint, label) = when (log.type) {
-        VitalType.WATER -> Triple(Icons.Rounded.WaterDrop, HydrationBlue, "Hydration")
-        VitalType.HEART_RATE -> Triple(Icons.Rounded.Favorite, HeartRose, "Heart Rate")
-        VitalType.SLEEP -> Triple(Icons.Rounded.Bedtime, SleepIndigo, "Sleep")
-        VitalType.STEPS -> Triple(Icons.Rounded.DirectionsWalk, ActivityAmber, "Steps")
-        VitalType.MEAL -> Triple(Icons.Rounded.Restaurant, WellnessEmerald, "Nutrition")
-    }
+    val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
+    val progress = if (goal > 0) (steps.toFloat() / goal.toFloat()).coerceIn(0f, 1f) else 0f
 
-    val formattedValue = if (log.type == VitalType.SLEEP) {
-        "${"%.1f".format(log.value)} ${log.unit}"
-    } else {
-        "${log.value.roundToInt()} ${log.unit}"
-    }
-
-    Surface(
+    EditorialCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        onClick = onManualLog
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(tint.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.DirectionsWalk,
+                        contentDescription = null,
+                        tint = dataColors.steps,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = strings.stepsTitle,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                if (hasSensor && !isAuthorized && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    OutlinedButton(
+                        onClick = onRequestPermission,
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Sensors,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(strings.stepsEnableSensor, style = MaterialTheme.typography.labelMedium)
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (hasSensor && isAuthorized) dataColors.positive
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                        )
+                        Text(
+                            text = if (hasSensor && isAuthorized) strings.stepsSensorActive else strings.stepsManualMode,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
                 Text(
-                    text = "$label · $formattedValue",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "%,d".format(steps),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
-                val subtitle = buildString {
-                    append(DateUtils.formatTime(log.timestampMillis))
-                    if (log.note.isNotBlank()) append(" · ${log.note}")
-                }
                 Text(
-                    text = subtitle,
+                    text = strings.stepsGoalFormat(goal),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = "Delete log",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = if (progress >= 1f) dataColors.positive else dataColors.steps,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactVitalTile(
+    title: String,
+    value: String,
+    subtitle: String,
+    dotColor: Color,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    EditorialCard(
+        modifier = modifier,
+        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(dotColor)
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun VitalLogRow(
+    log: VitalLog,
+    onDelete: () -> Unit
+) {
+    val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
+    val (icon, tint) = when (log.type) {
+        VitalType.WATER -> Icons.Rounded.WaterDrop to dataColors.water
+        VitalType.HEART_RATE -> Icons.Rounded.Favorite to dataColors.heart
+        VitalType.SLEEP -> Icons.Rounded.Bedtime to dataColors.sleep
+        VitalType.STEPS -> Icons.AutoMirrored.Rounded.DirectionsWalk to dataColors.steps
+        VitalType.MEAL -> Icons.Rounded.Restaurant to dataColors.positive
+    }
+
+    val unit = strings.vitalUnit(log.type)
+    val formattedValue = if (log.type == VitalType.SLEEP) {
+        "${"%.1f".format(log.value)} $unit"
+    } else {
+        "${log.value.roundToInt()} $unit"
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(18.dp)
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "${strings.vitalTypeLabel(log.type)} · $formattedValue",
+                style = MaterialTheme.typography.titleMedium
+            )
+            val subtitle = buildString {
+                append(DateUtils.formatTime(log.timestampMillis))
+                if (log.note.isNotBlank()) append(" · ${log.note}")
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        IconButton(
+            onClick = onDelete,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.DeleteOutline,
+                contentDescription = "Delete",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }

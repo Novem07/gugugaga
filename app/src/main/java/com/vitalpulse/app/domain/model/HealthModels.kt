@@ -1,13 +1,16 @@
 package com.vitalpulse.app.domain.model
 
+import androidx.compose.runtime.Immutable
+
 enum class VitalType(val defaultUnit: String) {
     WATER("ml"),
     HEART_RATE("bpm"),
-    SLEEP("hrs"),
-    STEPS("steps"),
+    SLEEP("giờ"),
+    STEPS("bước"),
     MEAL("kcal")
 }
 
+@Immutable
 data class VitalLog(
     val id: Long = 0L,
     val type: VitalType,
@@ -18,6 +21,7 @@ data class VitalLog(
     val timestampMillis: Long = System.currentTimeMillis()
 )
 
+@Immutable
 data class DailyHealthSummary(
     val epochDay: Long,
     val totalWaterMl: Int = 0,
@@ -32,6 +36,7 @@ enum class WellnessLevel {
     EXCELLENT, GOOD, MODERATE, NEEDS_ATTENTION
 }
 
+@Immutable
 data class WellnessScore(
     val overall: Int,
     val hydrationScore: Int,
@@ -45,6 +50,7 @@ enum class InsightCategory {
     POSITIVE, HYDRATION, SLEEP, HEART_RATE, ACTIVITY
 }
 
+@Immutable
 data class HealthInsight(
     val title: String,
     val message: String,

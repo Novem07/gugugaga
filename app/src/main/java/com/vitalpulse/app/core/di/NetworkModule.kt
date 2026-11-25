@@ -1,7 +1,7 @@
 package com.vitalpulse.app.core.di
 
 import com.vitalpulse.app.BuildConfig
-import com.vitalpulse.app.data.remote.api.MealDbApi
+import com.vitalpulse.app.data.remote.api.VietnameseMealsApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -39,8 +39,8 @@ object NetworkModule {
         }
         return OkHttpClient.Builder()
             .addInterceptor(logging)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
             .build()
     }
 
@@ -49,7 +49,7 @@ object NetworkModule {
     fun provideRetrofit(okHttpClient: OkHttpClient, json: Json): Retrofit {
         val contentType = "application/json".toMediaType()
         return Retrofit.Builder()
-            .baseUrl(MealDbApi.BASE_URL)
+            .baseUrl(VietnameseMealsApi.BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()
@@ -57,7 +57,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideMealDbApi(retrofit: Retrofit): MealDbApi {
-        return retrofit.create(MealDbApi::class.java)
+    fun provideVietnameseMealsApi(retrofit: Retrofit): VietnameseMealsApi {
+        return retrofit.create(VietnameseMealsApi::class.java)
     }
 }

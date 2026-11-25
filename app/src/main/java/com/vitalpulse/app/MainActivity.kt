@@ -22,8 +22,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val themeMode by mainViewModel.themeMode.collectAsStateWithLifecycle()
-            VitalPulseTheme(themeMode = themeMode) {
+            val appConfig by mainViewModel.appConfig.collectAsStateWithLifecycle()
+            VitalPulseTheme(
+                themeMode = appConfig.themeMode,
+                language = appConfig.language
+            ) {
                 VitalPulseNavHost()
             }
         }

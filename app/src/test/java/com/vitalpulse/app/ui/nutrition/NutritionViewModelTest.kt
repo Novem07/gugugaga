@@ -4,10 +4,10 @@ import app.cash.turbine.test
 import com.vitalpulse.app.MainDispatcherRule
 import com.vitalpulse.app.core.analytics.AnalyticsTracker
 import com.vitalpulse.app.core.common.AppResult
-import com.vitalpulse.app.domain.model.MealSummary
+import com.vitalpulse.app.domain.model.MealCategory
+import com.vitalpulse.app.domain.model.MealItem
 import com.vitalpulse.app.domain.repository.NutritionRepository
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,65 +29,77 @@ class NutritionViewModelTest {
     private val nutritionRepository = mockk<NutritionRepository>(relaxed = true)
     private val analyticsTracker = mockk<AnalyticsTracker>(relaxed = true)
 
-    private val sampleMeal = MealSummary(
-        id = "52959",
-        name = "Baked Salmon with Fennel",
-        category = "Seafood",
-        area = "British",
-        thumbnailUrl = "https://example.com/salmon.jpg",
-        wellnessTag = "Omega-3 Rich",
-        estimatedCalories = 420
+    private val phoMeal = MealItem(
+        id = "vn-01",
+        category = MealCategory.BREAKFAST,
+        nameVi = "Phở gà ta ít béo",
+        nameEn = "Lean Chicken Pho",
+        regionVi = "Miền Bắc",
+        regionEn = "Northern Vietnam",
+        tagVi = "Giàu đạm",
+        tagEn = "High Protein",
+        calories = 380,
+        proteinG = 32,
+        carbsG = 46,
+        fatG = 7,
+        imageUrl = "https://example.com/pho.jpg",
+        ingredientsVi = listOf("Ức gà"),
+        ingredientsEn = listOf("Chicken breast"),
+        stepsVi = "Nấu phở",
+        stepsEn = "Cook pho"
+    )
+
+    private val canhChuaMeal = phoMeal.copy(
+        id = "vn-04",
+        category = MealCategory.SOUP,
+        nameVi = "Canh chua cá lóc đồng",
+        nameEn = "Mekong Sour Fish Soup"
     )
 
     @Test
-    fun `debounced search fetches matching meals and syncs saved bookmark state`() = runTest {
-        val savedIdsFlow = MutableStateFlow(setOf("52959"))
-        every { nutritionRepository.observeSavedMealIds() } returns savedIdsFlow
+    fun `Vietnamese diacritic-insensitive search matches Pho and syncs saved bookmark`() = runTest {
+        every { nutritionRepository.observeSavedMealIds() } returns MutableStateFlow(setOf("vn-01"))
         every { nutritionRepository.observeSavedMeals() } returns MutableStateFlow(emptyList())
-        coEvery { nutritionRepository.getMealsByCategory(any()) } returns AppResult.Success(emptyList())
-        coEvery { nutritionRepository.searchMeals("salmon") } returns AppResult.Success(listOf(sampleMeal))
+        coEvery { nutritionRepository.getAllMeals(any()) } returns AppResult.Success(listOf(phoMeal, canhChuaMeal))
 
         val viewModel = NutritionViewModel(nutritionRepository, analyticsTracker)
 
         viewModel.uiState.test {
-            // Trigger debounced query
-            viewModel.onQueryChange("salmon")
-            advanceTimeBy(400)
+            viewModel.onQueryChange("pho ga")
+            advanceTimeBy(300)
             advanceUntilIdle()
 
             val latest = expectMostRecentItem()
-            assertEquals("salmon", latest.query)
             val feed = latest.feedState as MealsFeedState.Success
             assertEquals(1, feed.meals.size)
+            assertEquals("vn-01", feed.meals.first().id)
             assertTrue(feed.meals.first().isSaved)
             cancelAndIgnoreRemainingEvents()
         }
-
-        coVerify(exactly = 1) { nutritionRepository.searchMeals("salmon") }
     }
 
     @Test
     fun `network failure emits Error state and retry recovers`() = runTest {
         every { nutritionRepository.observeSavedMealIds() } returns MutableStateFlow(emptySet())
         every { nutritionRepository.observeSavedMeals() } returns MutableStateFlow(emptyList())
-        coEvery { nutritionRepository.getMealsByCategory("Seafood") } returnsMany listOf(
+        coEvery { nutritionRepository.getAllMeals(any()) } returnsMany listOf(
             AppResult.Error("No internet connection"),
-            AppResult.Success(listOf(sampleMeal))
+            AppResult.Success(listOf(phoMeal))
         )
 
         val viewModel = NutritionViewModel(nutritionRepository, analyticsTracker)
 
         viewModel.uiState.test {
-            advanceTimeBy(400)
+            advanceTimeBy(300)
             advanceUntilIdle()
             val errorState = expectMostRecentItem()
             assertTrue(errorState.feedState is MealsFeedState.Error)
 
             viewModel.retry()
             advanceUntilIdle()
-            val recoveredState = expectMostRecentItem()
-            assertTrue(recoveredState.feedState is MealsFeedState.Success)
-            assertEquals(1, (recoveredState.feedState as MealsFeedState.Success).meals.size)
+            val recovered = expectMostRecentItem()
+            assertTrue(recovered.feedState is MealsFeedState.Success)
+            assertEquals(1, (recovered.feedState as MealsFeedState.Success).meals.size)
             cancelAndIgnoreRemainingEvents()
         }
     }

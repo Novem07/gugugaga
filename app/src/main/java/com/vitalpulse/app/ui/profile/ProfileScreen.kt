@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +26,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,23 +35,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vitalpulse.app.R
 import com.vitalpulse.app.core.common.DateUtils
+import com.vitalpulse.app.domain.model.AppLanguage
 import com.vitalpulse.app.domain.model.ThemeMode
 import com.vitalpulse.app.domain.model.UserProfile
 import com.vitalpulse.app.ui.components.BmiGaugeBar
+import com.vitalpulse.app.ui.components.EditorialCard
+import com.vitalpulse.app.ui.components.SegmentedOptionRow
+import com.vitalpulse.app.ui.theme.LocalStrings
 
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val strings = LocalStrings.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     var name by remember(uiState.profile.displayName) { mutableStateOf(uiState.profile.displayName) }
@@ -64,7 +65,10 @@ fun ProfileScreen(
     var weightKg by remember(uiState.profile.weightKg) { mutableStateOf(uiState.profile.weightKg.toString()) }
     var showAnalyticsLog by remember { mutableStateOf(false) }
 
-    val previewProfile = remember(name, waterGoal, sleepGoal, stepsGoal, heightCm, weightKg, uiState.profile.themeMode) {
+    val previewProfile = remember(
+        name, waterGoal, sleepGoal, stepsGoal, heightCm, weightKg,
+        uiState.profile.themeMode, uiState.profile.language
+    ) {
         UserProfile(
             displayName = name,
             waterGoalMl = waterGoal.toIntOrNull() ?: uiState.profile.waterGoalMl,
@@ -72,7 +76,8 @@ fun ProfileScreen(
             stepsGoal = stepsGoal.toIntOrNull() ?: uiState.profile.stepsGoal,
             heightCm = heightCm.toDoubleOrNull() ?: uiState.profile.heightCm,
             weightKg = weightKg.toDoubleOrNull() ?: uiState.profile.weightKg,
-            themeMode = uiState.profile.themeMode
+            themeMode = uiState.profile.themeMode,
+            language = uiState.profile.language
         )
     }
 
@@ -88,6 +93,7 @@ fun ProfileScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         LazyColumn(
@@ -95,50 +101,56 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
+            item(key = "title") {
                 Text(
-                    text = stringResource(R.string.profile_title),
-                    style = MaterialTheme.typography.headlineMedium
+                    text = strings.profileTitle,
+                    style = MaterialTheme.typography.headlineLarge
                 )
             }
 
-            item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp
-                ) {
+            item(key = "lang_theme") {
+                EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.appearance),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ThemeMode.entries.forEach { mode ->
-                                FilterChip(
-                                    selected = uiState.profile.themeMode == mode,
-                                    onClick = { viewModel.updateThemeMode(mode) },
-                                    label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) }
-                                )
-                            }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = strings.languageSection,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            SegmentedOptionRow(
+                                options = AppLanguage.entries,
+                                selected = uiState.profile.language,
+                                labelProvider = { if (it == AppLanguage.VI) "Tiếng Việt" else "English" },
+                                onSelect = viewModel::updateLanguage
+                            )
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = strings.appearanceSection,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            SegmentedOptionRow(
+                                options = ThemeMode.entries,
+                                selected = uiState.profile.themeMode,
+                                labelProvider = strings::themeLabel,
+                                onSelect = viewModel::updateThemeMode
+                            )
                         }
                     }
                 }
             }
 
-            item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp
-                ) {
+            item(key = "body") {
+                EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -146,15 +158,16 @@ fun ProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.body_metrics),
+                            text = strings.bodyMetricsSection,
                             style = MaterialTheme.typography.titleMedium
                         )
 
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Display Name") },
+                            label = { Text(strings.displayNameLabel) },
                             singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -165,16 +178,18 @@ fun ProfileScreen(
                             OutlinedTextField(
                                 value = heightCm,
                                 onValueChange = { heightCm = it },
-                                label = { Text("Height (cm)") },
+                                label = { Text(strings.heightLabel) },
                                 singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = weightKg,
                                 onValueChange = { weightKg = it },
-                                label = { Text("Weight (kg)") },
+                                label = { Text(strings.weightLabel) },
                                 singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
@@ -186,12 +201,12 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Live BMI: ${previewProfile.bmi}",
+                                text = strings.liveBmiLabel(previewProfile.bmi),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = previewProfile.bmiCategory.label,
+                                text = strings.bmiLabel(previewProfile.bmiCategory),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -201,12 +216,8 @@ fun ProfileScreen(
                 }
             }
 
-            item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp
-                ) {
+            item(key = "goals") {
+                EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -214,15 +225,16 @@ fun ProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.daily_goals),
+                            text = strings.dailyGoalsSection,
                             style = MaterialTheme.typography.titleMedium
                         )
 
                         OutlinedTextField(
                             value = waterGoal,
                             onValueChange = { waterGoal = it },
-                            label = { Text("Daily Water Goal (ml)") },
+                            label = { Text(strings.waterGoalLabel) },
                             singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -234,42 +246,40 @@ fun ProfileScreen(
                             OutlinedTextField(
                                 value = sleepGoal,
                                 onValueChange = { sleepGoal = it },
-                                label = { Text("Sleep (hrs)") },
+                                label = { Text(strings.sleepGoalLabel) },
                                 singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = stepsGoal,
                                 onValueChange = { stepsGoal = it },
-                                label = { Text("Steps") },
+                                label = { Text(strings.stepsGoalLabel) },
                                 singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f)
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
 
                         Button(
                             onClick = { viewModel.saveProfile(previewProfile) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp),
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(stringResource(R.string.save_changes))
+                            Text(strings.saveChanges)
                         }
                     }
                 }
             }
 
-            item {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp
-                ) {
+            item(key = "analytics") {
+                EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier
@@ -281,11 +291,11 @@ fun ProfileScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = stringResource(R.string.analytics_inspector),
+                                    text = strings.analyticsTitle,
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
-                                    text = "${uiState.recentAnalyticsEvents.size} events captured via AnalyticsTracker",
+                                    text = strings.analyticsCaptured(uiState.recentAnalyticsEvents.size),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -304,7 +314,7 @@ fun ProfileScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 uiState.recentAnalyticsEvents.take(10).forEach { event ->
-                                    HorizontalDivider()
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                     Text(
                                         text = "${DateUtils.formatTime(event.timestampMillis)} · ${event.name}",
                                         style = MaterialTheme.typography.labelLarge

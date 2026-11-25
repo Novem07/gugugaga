@@ -6,59 +6,89 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.vitalpulse.app.domain.model.AppLanguage
 import com.vitalpulse.app.domain.model.ThemeMode
 
+@Immutable
+data class VitalDataColors(
+    val heart: Color,
+    val water: Color,
+    val sleep: Color,
+    val steps: Color,
+    val positive: Color
+)
+
+private val LightDataColors = VitalDataColors(
+    heart = DataHeartLight,
+    water = DataWaterLight,
+    sleep = DataSleepLight,
+    steps = DataStepsLight,
+    positive = DataPositiveLight
+)
+
+private val DarkDataColors = VitalDataColors(
+    heart = DataHeartDark,
+    water = DataWaterDark,
+    sleep = DataSleepDark,
+    steps = DataStepsDark,
+    positive = DataPositiveDark
+)
+
+val LocalDataColors = staticCompositionLocalOf { LightDataColors }
+
 private val LightColorScheme = lightColorScheme(
-    primary = TealPrimary,
+    primary = SagePrimaryLight,
     onPrimary = Color.White,
-    primaryContainer = TealContainerLight,
-    onPrimaryContainer = Color(0xFF042F2E),
-    secondary = HeartRose,
+    primaryContainer = SageTintLight,
+    onPrimaryContainer = Color(0xFF0E3B2F),
+    secondary = SagePrimaryLight,
     onSecondary = Color.White,
-    secondaryContainer = HeartRoseLight,
-    onSecondaryContainer = Color(0xFF881337),
-    tertiary = SleepIndigo,
+    secondaryContainer = SageTintLight,
+    onSecondaryContainer = Color(0xFF0E3B2F),
+    tertiary = DataSleepLight,
     onTertiary = Color.White,
-    tertiaryContainer = SleepIndigoLight,
-    onTertiaryContainer = Color(0xFF1E1B4B),
     background = BackgroundLight,
-    onBackground = OnSurfaceLight,
+    onBackground = InkPrimaryLight,
     surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    outline = Color(0xFFCBD5E1)
+    onSurface = InkPrimaryLight,
+    surfaceVariant = SurfaceSubtleLight,
+    onSurfaceVariant = InkSecondaryLight,
+    outline = HairlineLight,
+    outlineVariant = HairlineLight
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TealPrimaryDark,
-    onPrimary = Color(0xFF042F2E),
-    primaryContainer = TealContainerDark,
-    onPrimaryContainer = TealContainerLight,
-    secondary = Color(0xFFFB7185),
-    onSecondary = Color(0xFF4C0519),
-    secondaryContainer = Color(0xFF4C0519),
-    onSecondaryContainer = HeartRoseLight,
-    tertiary = Color(0xFF818CF8),
-    onTertiary = Color(0xFF1E1B4B),
-    tertiaryContainer = Color(0xFF312E81),
-    onTertiaryContainer = SleepIndigoLight,
+    primary = SagePrimaryDark,
+    onPrimary = Color(0xFF0A241D),
+    primaryContainer = SageTintDark,
+    onPrimaryContainer = Color(0xFFBFE9DC),
+    secondary = SagePrimaryDark,
+    onSecondary = Color(0xFF0A241D),
+    secondaryContainer = SageTintDark,
+    onSecondaryContainer = Color(0xFFBFE9DC),
+    tertiary = DataSleepDark,
+    onTertiary = Color(0xFF14182B),
     background = BackgroundDark,
-    onBackground = OnSurfaceDark,
+    onBackground = InkPrimaryDark,
     surface = SurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    outline = Color(0xFF334155)
+    onSurface = InkPrimaryDark,
+    surfaceVariant = SurfaceSubtleDark,
+    onSurfaceVariant = InkSecondaryDark,
+    outline = HairlineDark,
+    outlineVariant = HairlineDark
 )
 
 @Composable
 fun VitalPulseTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    language: AppLanguage = AppLanguage.VI,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -78,9 +108,17 @@ fun VitalPulseTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = VitalPulseTypography,
-        content = content
-    )
+    val strings = if (language == AppLanguage.VI) VietnameseStrings else EnglishStrings
+    val dataColors = if (darkTheme) DarkDataColors else LightDataColors
+
+    CompositionLocalProvider(
+        LocalStrings provides strings,
+        LocalDataColors provides dataColors
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            typography = VitalPulseTypography,
+            content = content
+        )
+    }
 }

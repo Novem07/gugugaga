@@ -2,15 +2,14 @@ package com.vitalpulse.app.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -21,11 +20,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.vitalpulse.app.R
 import com.vitalpulse.app.domain.model.VitalType
+import com.vitalpulse.app.ui.components.SegmentedOptionRow
+import com.vitalpulse.app.ui.theme.AppStrings
+import com.vitalpulse.app.ui.theme.LocalStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +34,7 @@ fun LogVitalSheet(
     onDismiss: () -> Unit,
     onConfirm: (VitalType, Double, String) -> Unit
 ) {
+    val strings = LocalStrings.current
     val loggableTypes = remember {
         listOf(VitalType.WATER, VitalType.HEART_RATE, VitalType.SLEEP, VitalType.STEPS)
     }
@@ -52,7 +53,10 @@ fun LogVitalSheet(
     var noteText by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -61,35 +65,19 @@ fun LogVitalSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = stringResource(R.string.log_vital),
+                text = strings.logVitalTitle,
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                loggableTypes.forEach { type ->
-                    FilterChip(
-                        selected = selectedType == type,
-                        onClick = {
-                            selectedType = type
-                            errorMessage = null
-                        },
-                        label = {
-                            Text(
-                                text = when (type) {
-                                    VitalType.WATER -> "Water"
-                                    VitalType.HEART_RATE -> "BPM"
-                                    VitalType.SLEEP -> "Sleep"
-                                    VitalType.STEPS -> "Steps"
-                                    VitalType.MEAL -> "Meal"
-                                }
-                            )
-                        }
-                    )
+            SegmentedOptionRow(
+                options = loggableTypes,
+                selected = selectedType,
+                labelProvider = strings::vitalShortChip,
+                onSelect = {
+                    selectedType = it
+                    errorMessage = null
                 }
-            }
+            )
 
             OutlinedTextField(
                 value = valueText,
@@ -98,8 +86,9 @@ fun LogVitalSheet(
                     errorMessage = null
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Value (${selectedType.defaultUnit})") },
+                label = { Text(strings.valueLabel(strings.vitalUnit(selectedType))) },
                 singleLine = true,
+                shape = RoundedCornerShape(12.dp),
                 isError = errorMessage != null,
                 supportingText = errorMessage?.let { msg -> { Text(msg) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -109,17 +98,18 @@ fun LogVitalSheet(
                 value = noteText,
                 onValueChange = { noteText = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Note (optional)") },
-                placeholder = { Text("e.g. After morning run") },
-                singleLine = true
+                label = { Text(strings.noteOptional) },
+                placeholder = { Text(strings.notePlaceholder) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
 
             Button(
                 onClick = {
-                    val parsed = valueText.toDoubleOrNull()
-                    val validationError = validateVitalValue(selectedType, parsed)
+                    val parsed = valueText.replace(',', '.').toDoubleOrNull()
+                    val validationError = validateVitalValue(selectedType, parsed, strings)
                     if (validationError != null) {
                         errorMessage = validationError
                     } else if (parsed != null) {
@@ -129,21 +119,22 @@ fun LogVitalSheet(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Save Entry")
+                Text(strings.saveEntry)
             }
         }
     }
 }
 
-private fun validateVitalValue(type: VitalType, value: Double?): String? {
-    if (value == null || value <= 0.0) return "Enter a valid positive number"
+private fun validateVitalValue(type: VitalType, value: Double?, strings: AppStrings): String? {
+    if (value == null || value <= 0.0) return strings.errPositiveNumber
     return when (type) {
-        VitalType.WATER -> if (value > 5000) "Max 5,000 ml per entry" else null
-        VitalType.HEART_RATE -> if (value !in 35.0..220.0) "Heart rate should be 35–220 bpm" else null
-        VitalType.SLEEP -> if (value > 24.0) "Sleep cannot exceed 24 hours" else null
-        VitalType.STEPS -> if (value > 100000) "Max 100,000 steps per entry" else null
+        VitalType.WATER -> if (value > 5000) strings.errMaxWater else null
+        VitalType.HEART_RATE -> if (value !in 35.0..220.0) strings.errHeartRateRange else null
+        VitalType.SLEEP -> if (value > 24.0) strings.errMaxSleep else null
+        VitalType.STEPS -> if (value > 100000) strings.errMaxSteps else null
         VitalType.MEAL -> null
     }
 }

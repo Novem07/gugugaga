@@ -76,9 +76,7 @@ class HealthRepositoryImpl @Inject constructor(
         val zone = ZoneId.systemDefault()
         val seedEntries = mutableListOf<VitalLogEntity>()
 
-        // Realistic 7-day sample history so Trends & Dashboard are immediately vivid
         val historicalPatterns = listOf(
-            // daysAgo, waterMl, hrBpm, sleepHrs, steps
             SeedDay(6, 1950.0, 74.0, 7.2, 7100.0),
             SeedDay(5, 2250.0, 71.0, 7.8, 8650.0),
             SeedDay(4, 1800.0, 76.0, 6.5, 6200.0),
@@ -90,7 +88,7 @@ class HealthRepositoryImpl @Inject constructor(
         for (day in historicalPatterns) {
             val epochDay = today - day.daysAgo
             val baseMillis = LocalDate.ofEpochDay(epochDay)
-                .atTime(9, 0)
+                .atTime(8, 30)
                 .atZone(zone)
                 .toInstant()
                 .toEpochMilli()
@@ -99,7 +97,7 @@ class HealthRepositoryImpl @Inject constructor(
                 type = VitalType.WATER.name,
                 value = day.waterMl,
                 unit = "ml",
-                note = "Daily hydration",
+                note = "Nước uống trong ngày",
                 epochDay = epochDay,
                 timestampMillis = baseMillis + 3_600_000L
             )
@@ -107,35 +105,35 @@ class HealthRepositoryImpl @Inject constructor(
                 type = VitalType.HEART_RATE.name,
                 value = day.hrBpm,
                 unit = "bpm",
-                note = "Resting morning pulse",
+                note = "Nhịp tim nghỉ sáng",
                 epochDay = epochDay,
                 timestampMillis = baseMillis
             )
             seedEntries += VitalLogEntity(
                 type = VitalType.SLEEP.name,
                 value = day.sleepHrs,
-                unit = "hrs",
-                note = "Overnight sleep",
+                unit = "giờ",
+                note = "Giấc ngủ qua đêm",
                 epochDay = epochDay,
                 timestampMillis = baseMillis - 1_800_000L
             )
             seedEntries += VitalLogEntity(
                 type = VitalType.STEPS.name,
                 value = day.steps,
-                unit = "steps",
-                note = "Daily walk & commute",
+                unit = "bước",
+                note = "Đi bộ trong ngày",
                 epochDay = epochDay,
                 timestampMillis = baseMillis + 28_800_000L
             )
         }
 
-        // Today's starter logs
+        // Starter entries for today (steps start at 0 so real hardware sensor counts cleanly!)
         val now = System.currentTimeMillis()
         seedEntries += VitalLogEntity(
             type = VitalType.SLEEP.name,
             value = 7.5,
-            unit = "hrs",
-            note = "Restful night",
+            unit = "giờ",
+            note = "Ngủ ngon",
             epochDay = today,
             timestampMillis = now - 7_200_000L
         )
@@ -143,7 +141,7 @@ class HealthRepositoryImpl @Inject constructor(
             type = VitalType.HEART_RATE.name,
             value = 70.0,
             unit = "bpm",
-            note = "Morning resting BPM",
+            note = "Nhịp tim nghỉ sáng",
             epochDay = today,
             timestampMillis = now - 5_400_000L
         )
@@ -151,7 +149,7 @@ class HealthRepositoryImpl @Inject constructor(
             type = VitalType.WATER.name,
             value = 500.0,
             unit = "ml",
-            note = "Morning water",
+            note = "Nước buổi sáng",
             epochDay = today,
             timestampMillis = now - 3_600_000L
         )
@@ -159,17 +157,9 @@ class HealthRepositoryImpl @Inject constructor(
             type = VitalType.WATER.name,
             value = 500.0,
             unit = "ml",
-            note = "Midday bottle",
+            note = "Nước buổi trưa",
             epochDay = today,
             timestampMillis = now - 1_800_000L
-        )
-        seedEntries += VitalLogEntity(
-            type = VitalType.STEPS.name,
-            value = 5400.0,
-            unit = "steps",
-            note = "Morning jog & errands",
-            epochDay = today,
-            timestampMillis = now - 900_000L
         )
 
         vitalLogDao.insertAll(seedEntries)

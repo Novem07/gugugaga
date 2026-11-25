@@ -10,34 +10,32 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vitalpulse.app.R
+import com.vitalpulse.app.ui.components.EditorialCard
 import com.vitalpulse.app.ui.components.HeartRateLineChart
 import com.vitalpulse.app.ui.components.HydrationBarChart
-import com.vitalpulse.app.ui.theme.HeartRose
-import com.vitalpulse.app.ui.theme.HydrationBlue
-import com.vitalpulse.app.ui.theme.SleepIndigo
-import com.vitalpulse.app.ui.theme.WellnessEmerald
+import com.vitalpulse.app.ui.components.SegmentedOptionRow
+import com.vitalpulse.app.ui.theme.LocalDataColors
+import com.vitalpulse.app.ui.theme.LocalStrings
 
 @Composable
 fun TrendsScreen(
     viewModel: TrendsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
 
     LaunchedEffect(Unit) {
         viewModel.onScreenVisible()
@@ -46,80 +44,77 @@ fun TrendsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
+        item(key = "header") {
             Text(
-                text = stringResource(R.string.trends_title),
-                style = MaterialTheme.typography.headlineMedium
+                text = strings.trendsTitle,
+                style = MaterialTheme.typography.headlineLarge
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TrendRange.entries.forEach { range ->
-                    FilterChip(
-                        selected = uiState.selectedRange == range,
-                        onClick = { viewModel.selectRange(range) },
-                        label = { Text(range.label) }
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(12.dp))
+            SegmentedOptionRow(
+                options = TrendRange.entries,
+                selected = uiState.selectedRange,
+                labelProvider = { it.label(strings.language) },
+                onSelect = viewModel::selectRange
+            )
         }
 
-        item {
+        item(key = "stats") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SummaryStatCard(
-                    label = stringResource(R.string.avg_heart_rate),
-                    value = uiState.avgHeartRateBpm?.let { "$it" } ?: "--",
+                    label = strings.avgBpm,
+                    value = uiState.avgHeartRateBpm?.let { "$it" } ?: "—",
                     unit = "bpm",
-                    accent = HeartRose,
+                    accent = dataColors.heart,
                     modifier = Modifier.weight(1f)
                 )
                 SummaryStatCard(
-                    label = stringResource(R.string.avg_water),
+                    label = strings.avgWater,
                     value = "${uiState.avgWaterMl}",
                     unit = "ml",
-                    accent = HydrationBlue,
+                    accent = dataColors.water,
                     modifier = Modifier.weight(1f)
                 )
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SummaryStatCard(
-                    label = stringResource(R.string.avg_sleep),
+                    label = strings.avgSleep,
                     value = "${"%.1f".format(uiState.avgSleepHours)}",
-                    unit = "hrs",
-                    accent = SleepIndigo,
+                    unit = strings.hoursUnit,
+                    accent = dataColors.sleep,
                     modifier = Modifier.weight(1f)
                 )
                 SummaryStatCard(
-                    label = stringResource(R.string.goal_streak),
+                    label = strings.streakLabel,
                     value = "${uiState.hydrationStreakDays}",
-                    unit = "days",
-                    accent = WellnessEmerald,
+                    unit = strings.daysUnit,
+                    accent = dataColors.positive,
                     modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        item {
+        item(key = "hr_chart") {
             ChartContainerCard(
-                title = stringResource(R.string.heart_rate_trend),
-                subtitle = "Smooth daily average curve (Compose Canvas)"
+                title = strings.heartRateTrendTitle,
+                subtitle = strings.heartRateTrendSub
             ) {
                 HeartRateLineChart(summaries = uiState.summaries)
             }
         }
 
-        item {
+        item(key = "water_chart") {
             ChartContainerCard(
-                title = stringResource(R.string.hydration_trend),
-                subtitle = "Dashed line marks your ${uiState.waterGoalMl} ml daily goal"
+                title = strings.hydrationTrendTitle,
+                subtitle = strings.hydrationTrendSub(uiState.waterGoalMl)
             ) {
                 HydrationBarChart(
                     summaries = uiState.summaries,
@@ -138,31 +133,29 @@ private fun SummaryStatCard(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+    EditorialCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
                 Text(
                     text = value,
                     style = MaterialTheme.typography.headlineMedium,
                     color = accent,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = unit,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(bottom = 2.dp)
                 )
             }
         }
@@ -175,15 +168,10 @@ private fun ChartContainerCard(
     subtitle: String,
     content: @Composable () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
-    ) {
+    EditorialCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(text = title, style = MaterialTheme.typography.titleLarge)
             Text(
@@ -191,6 +179,7 @@ private fun ChartContainerCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(modifier = Modifier.height(4.dp))
             content()
         }
     }

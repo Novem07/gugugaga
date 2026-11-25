@@ -1,9 +1,11 @@
 package com.vitalpulse.app.ui.trends
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vitalpulse.app.core.analytics.AnalyticsTracker
 import com.vitalpulse.app.core.common.DateUtils
+import com.vitalpulse.app.domain.model.AppLanguage
 import com.vitalpulse.app.domain.model.DailyHealthSummary
 import com.vitalpulse.app.domain.repository.HealthRepository
 import com.vitalpulse.app.domain.repository.UserPreferencesRepository
@@ -18,12 +20,15 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
-enum class TrendRange(val days: Int, val label: String) {
-    SEVEN_DAYS(7, "7D"),
-    FOURTEEN_DAYS(14, "14D"),
-    THIRTY_DAYS(30, "30D")
+enum class TrendRange(val days: Int, val labelVi: String, val labelEn: String) {
+    SEVEN_DAYS(7, "7 ngày", "7D"),
+    FOURTEEN_DAYS(14, "14 ngày", "14D"),
+    THIRTY_DAYS(30, "30 ngày", "30D");
+
+    fun label(lang: AppLanguage): String = if (lang == AppLanguage.VI) labelVi else labelEn
 }
 
+@Immutable
 data class TrendsUiState(
     val selectedRange: TrendRange = TrendRange.SEVEN_DAYS,
     val summaries: List<DailyHealthSummary> = emptyList(),
@@ -56,9 +61,15 @@ class TrendsViewModel @Inject constructor(
                 val waterValues = summaries.filter { it.totalWaterMl > 0 }.map { it.totalWaterMl }
                 val sleepValues = summaries.filter { it.sleepHours > 0.0 }.map { it.sleepHours }
 
-                val streak = summaries.reversed().takeWhile {
-                    it.totalWaterMl >= (profile.waterGoalMl * 0.8).roundToInt()
-                }.size
+                val threshold = (profile.waterGoalMl * 0.8).roundToInt()
+                // Count active streak (if today is still in progress, check starting from yesterday)
+                val reversed = summaries.reversed()
+                val streakSource = if (reversed.firstOrNull()?.totalWaterMl ?: 0 < threshold && reversed.size > 1) {
+                    reversed.drop(1)
+                } else {
+                    reversed
+                }
+                val streak = streakSource.takeWhile { it.totalWaterMl >= threshold }.size
 
                 TrendsUiState(
                     selectedRange = range,
@@ -83,6 +94,6 @@ class TrendsViewModel @Inject constructor(
 
     fun selectRange(range: TrendRange) {
         selectedRange.value = range
-        analyticsTracker.trackEvent("trend_range_changed", mapOf("range" to range.label))
+        analyticsTracker.trackEvent("trend_range_changed", mapOf("range" to range.labelEn))
     }
 }

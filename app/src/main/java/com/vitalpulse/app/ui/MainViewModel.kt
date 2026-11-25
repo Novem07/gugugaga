@@ -1,7 +1,9 @@
 package com.vitalpulse.app.ui
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vitalpulse.app.domain.model.AppLanguage
 import com.vitalpulse.app.domain.model.ThemeMode
 import com.vitalpulse.app.domain.repository.HealthRepository
 import com.vitalpulse.app.domain.repository.UserPreferencesRepository
@@ -13,18 +15,24 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Immutable
+data class AppConfigState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val language: AppLanguage = AppLanguage.VI
+)
+
 @HiltViewModel
 class MainViewModel @Inject constructor(
     userPreferencesRepository: UserPreferencesRepository,
     private val healthRepository: HealthRepository
 ) : ViewModel() {
 
-    val themeMode: StateFlow<ThemeMode> = userPreferencesRepository.userProfile
-        .map { it.themeMode }
+    val appConfig: StateFlow<AppConfigState> = userPreferencesRepository.userProfile
+        .map { AppConfigState(themeMode = it.themeMode, language = it.language) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ThemeMode.SYSTEM
+            initialValue = AppConfigState()
         )
 
     init {
