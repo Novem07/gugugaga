@@ -28,24 +28,25 @@ data class VitalDataColors(
     val isDark: Boolean
 )
 
+// Disciplined monochrome + single emerald accent + muted coral only for real alerts
 private val LightDataColors = VitalDataColors(
-    heart = DataHeartLight,
-    water = DataWaterLight,
-    sleep = DataSleepLight,
-    steps = DataStepsLight,
+    heart = DataAlertLight,
+    water = DataNeutralStrongLight,
+    sleep = DataNeutralMutedLight,
+    steps = DataNeutralStrongLight,
     positive = DataPositiveLight,
-    gold = AmberAccentLight,
+    gold = DataNeutralMutedLight,
     glassBorder = GlassBorderLight,
     isDark = false
 )
 
 private val DarkDataColors = VitalDataColors(
-    heart = DataHeartDark,
-    water = DataWaterDark,
-    sleep = DataSleepDark,
-    steps = DataStepsDark,
+    heart = DataAlertDark,
+    water = DataNeutralStrongDark,
+    sleep = DataNeutralMutedDark,
+    steps = DataNeutralStrongDark,
     positive = DataPositiveDark,
-    gold = AmberAccentDark,
+    gold = DataNeutralMutedDark,
     glassBorder = GlassBorderDark,
     isDark = true
 )
@@ -56,12 +57,12 @@ private val LightColorScheme = lightColorScheme(
     primary = EmeraldPrimaryLight,
     onPrimary = Color.White,
     primaryContainer = EmeraldTintLight,
-    onPrimaryContainer = Color(0xFF0A4D34),
-    secondary = AmberAccentLight,
+    onPrimaryContainer = Color(0xFF0E4D36),
+    secondary = DataNeutralStrongLight,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFF2DD),
-    onSecondaryContainer = Color(0xFF5C3400),
-    tertiary = DataSleepLight,
+    secondaryContainer = SurfaceSubtleLight,
+    onSecondaryContainer = InkPrimaryLight,
+    tertiary = DataNeutralMutedLight,
     onTertiary = Color.White,
     background = BackgroundLight,
     onBackground = InkPrimaryLight,
@@ -75,14 +76,14 @@ private val LightColorScheme = lightColorScheme(
 
 private val DarkColorScheme = darkColorScheme(
     primary = EmeraldPrimaryDark,
-    onPrimary = Color(0xFF04210F),
+    onPrimary = Color(0xFF062115),
     primaryContainer = EmeraldTintDark,
-    onPrimaryContainer = Color(0xFFA7F3C5),
-    secondary = AmberAccentDark,
-    onSecondary = Color(0xFF2B1700),
-    secondaryContainer = Color(0xFF33240D),
-    onSecondaryContainer = Color(0xFFFFDDA8),
-    tertiary = DataSleepDark,
+    onPrimaryContainer = Color(0xFFA6F4CB),
+    secondary = DataNeutralStrongDark,
+    onSecondary = Color(0xFF111113),
+    secondaryContainer = SurfaceSubtleDark,
+    onSecondaryContainer = InkPrimaryDark,
+    tertiary = DataNeutralMutedDark,
     onTertiary = Color.White,
     background = BackgroundDark,
     onBackground = InkPrimaryDark,

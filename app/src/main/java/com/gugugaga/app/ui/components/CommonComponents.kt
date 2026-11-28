@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,9 +55,8 @@ import com.gugugaga.app.ui.theme.LocalDataColors
 import com.gugugaga.app.ui.theme.LocalStrings
 
 /**
- * Apple HIG / iOS 18+ Grouped Squircle Card:
- * Pure surface on grouped canvas with ultra-soft ambient shadow in Light mode
- * and refined glass specular hairline border in Dark mode.
+ * Calm Apple Minimalist Card:
+ * Crisp flat surface on neutral canvas with hairline 0.75dp border and zero muddy shadows.
  */
 @Composable
 fun EditorialCard(
@@ -66,25 +64,12 @@ fun EditorialCard(
     onClick: (() -> Unit)? = null,
     borderColor: Color = LocalDataColors.current.glassBorder,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val isDark = LocalDataColors.current.isDark
     val shape = RoundedCornerShape(cornerRadius)
-    val shadowModifier = if (!isDark) {
-        Modifier.shadow(
-            elevation = 8.dp,
-            shape = shape,
-            ambientColor = Color.Black.copy(alpha = 0.05f),
-            spotColor = Color.Black.copy(alpha = 0.06f)
-        )
-    } else {
-        Modifier
-    }
-
     Surface(
         modifier = modifier
-            .then(shadowModifier)
             .clip(shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = shape,
@@ -98,7 +83,7 @@ fun EditorialCard(
 
 /**
  * Authentic Apple UISegmentedControl:
- * Translucent systemFill track with crisp elevated thumb pill.
+ * Neutral translucent track + clean elevated thumb.
  */
 @Composable
 fun <T> SegmentedOptionRow(
@@ -109,12 +94,12 @@ fun <T> SegmentedOptionRow(
     modifier: Modifier = Modifier
 ) {
     val isDark = LocalDataColors.current.isDark
-    val trackColor = if (isDark) Color(0xFF2C2C2E) else Color(0x1F767680)
-    val thumbColor = if (isDark) Color(0xFF48484A) else Color.White
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val thumbColor = if (isDark) Color(0xFF3A3A3E) else Color.White
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(13.dp),
+        shape = RoundedCornerShape(12.dp),
         color = trackColor,
         tonalElevation = 0.dp
     ) {
@@ -126,33 +111,21 @@ fun <T> SegmentedOptionRow(
         ) {
             options.forEach { option ->
                 val isSelected = option == selected
-                val thumbShape = RoundedCornerShape(10.dp)
-                val thumbShadow = if (isSelected && !isDark) {
-                    Modifier.shadow(
-                        elevation = 3.dp,
-                        shape = thumbShape,
-                        ambientColor = Color.Black.copy(alpha = 0.08f),
-                        spotColor = Color.Black.copy(alpha = 0.12f)
-                    )
-                } else {
-                    Modifier
-                }
-
+                val thumbShape = RoundedCornerShape(9.dp)
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .then(thumbShadow)
                         .clip(thumbShape)
                         .clickable { onSelect(option) },
                     shape = thumbShape,
                     color = if (isSelected) thumbColor else Color.Transparent,
-                    border = if (isSelected && isDark) {
-                        BorderStroke(0.5.dp, Color.White.copy(alpha = 0.12f))
+                    border = if (isSelected) {
+                        BorderStroke(0.5.dp, LocalDataColors.current.glassBorder)
                     } else null,
                     tonalElevation = 0.dp
                 ) {
                     Box(
-                        modifier = Modifier.padding(vertical = 7.dp, horizontal = 6.dp),
+                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -175,39 +148,50 @@ fun <T> SegmentedOptionRow(
 }
 
 /**
- * Signature iOS Settings / Apple Health rounded-square solid icon tile.
+ * Quiet monochrome icon container: keeps icons crisp without turning the screen into a rainbow.
+ * Pass accented = true ONLY for the single hero primary element on a screen.
  */
 @Composable
 fun AppleIconBadge(
     icon: ImageVector,
-    tint: Color,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
-    iconSize: Dp = 18.dp,
-    cornerRadius: Dp = 9.dp
+    iconSize: Dp = 17.dp,
+    cornerRadius: Dp = 10.dp,
+    accented: Boolean = false
 ) {
+    val containerColor = if (accented) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val iconColor = if (accented) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        tint
+    }
+
     Box(
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(cornerRadius))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(tint, tint.copy(alpha = 0.82f))
-                )
-            ),
+            .background(containerColor),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = iconColor,
             modifier = Modifier.size(iconSize)
         )
     }
 }
 
 /**
- * Apple iOS soft-tinted capsule button (e.g., quick actions in Apple Health & Fitness).
+ * Clean Apple Capsule Action Button:
+ * - filled = true  -> Primary Emerald CTA
+ * - filled = false -> Quiet monochrome neutral pill (zero clashing colors)
  */
 @Composable
 fun AppleTintedPillButton(
@@ -218,8 +202,8 @@ fun AppleTintedPillButton(
     tint: Color = MaterialTheme.colorScheme.primary,
     filled: Boolean = false
 ) {
-    val containerColor = if (filled) tint else tint.copy(alpha = 0.13f)
-    val contentColor = if (filled) MaterialTheme.colorScheme.onPrimary else tint
+    val containerColor = if (filled) tint else MaterialTheme.colorScheme.surfaceVariant
+    val contentColor = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
     Surface(
         modifier = modifier
@@ -230,7 +214,7 @@ fun AppleTintedPillButton(
         tonalElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -256,25 +240,25 @@ fun AppleTintedPillButton(
 }
 
 /**
- * Circular Anime Companion Avatar with C.C.-inspired Emerald-to-Gold gradient ring.
+ * Circular Anime Companion Avatar with subtle monochrome/emerald hairline frame.
  */
 @Composable
 fun CompanionAvatar(
     @DrawableRes drawableRes: Int,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp
+    size: Dp = 42.dp
 ) {
-    val dataColors = LocalDataColors.current
-    val ringBrush = Brush.linearGradient(
-        colors = listOf(dataColors.positive, dataColors.gold)
-    )
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .border(width = 2.dp, brush = ringBrush, shape = CircleShape)
-            .padding(2.5.dp)
+            .border(
+                width = 1.25.dp,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                shape = CircleShape
+            )
+            .padding(2.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
@@ -289,8 +273,8 @@ fun CompanionAvatar(
 }
 
 /**
- * Apple Editorial Feature Banner decorated with the active Anime Companion (C.C. v1).
- * Uses a seamless frosted gradient scrim so artwork blends effortlessly into Apple cards.
+ * Editorial Anime Companion Card:
+ * Artwork is framed cleanly with a measured dark-neutral scrim so foreground text always hits >=4.5:1 contrast.
  */
 @Composable
 fun CompanionHeroBanner(
@@ -299,22 +283,18 @@ fun CompanionHeroBanner(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    bannerHeight: Dp = 156.dp,
+    bannerHeight: Dp = 148.dp,
     action: (@Composable () -> Unit)? = null
 ) {
-    val dataColors = LocalDataColors.current
-    val isDark = dataColors.isDark
-    val shape = RoundedCornerShape(22.dp)
-
     EditorialCard(
         modifier = modifier.fillMaxWidth(),
-        cornerRadius = 22.dp
+        cornerRadius = 20.dp
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(bannerHeight)
-                .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
         ) {
             Image(
                 painter = painterResource(id = drawableRes),
@@ -324,75 +304,67 @@ fun CompanionHeroBanner(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Smooth Apple-style translucent scrim fading into bottom copy
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0.0f to Color.Black.copy(alpha = 0.08f),
-                                0.45f to Color.Black.copy(alpha = 0.22f),
-                                1.0f to Color.Black.copy(alpha = 0.78f)
+                                0.0f to Color.Black.copy(alpha = 0.06f),
+                                0.50f to Color.Black.copy(alpha = 0.28f),
+                                1.0f to Color.Black.copy(alpha = 0.82f)
                             )
                         )
                     )
             )
 
-            // Frosted Glass Companion Pill in top-left
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp),
                 shape = RoundedCornerShape(999.dp),
-                color = Color.Black.copy(alpha = 0.46f),
-                border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.28f))
+                color = Color.Black.copy(alpha = 0.50f),
+                border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.22f))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(7.dp)
+                            .size(6.dp)
                             .clip(CircleShape)
-                            .background(dataColors.positive)
+                            .background(MaterialTheme.colorScheme.primary)
                     )
                     Text(
                         text = badgeText,
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = Color.White
                     )
                 }
             }
 
-            // Bottom overlay title on artwork
-            Column(
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(if (isDark) MaterialTheme.colorScheme.surface else Color.White)
-                .padding(horizontal = 16.dp, vertical = 13.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = subtitle,
@@ -518,9 +490,8 @@ fun EmptyStateCard(
 fun wellnessLevelColor(level: WellnessLevel): Color {
     val colors = LocalDataColors.current
     return when (level) {
-        WellnessLevel.EXCELLENT -> colors.positive
-        WellnessLevel.GOOD -> colors.positive
-        WellnessLevel.MODERATE -> colors.steps
+        WellnessLevel.EXCELLENT, WellnessLevel.GOOD -> colors.positive
+        WellnessLevel.MODERATE -> MaterialTheme.colorScheme.onSurfaceVariant
         WellnessLevel.NEEDS_ATTENTION -> colors.heart
     }
 }

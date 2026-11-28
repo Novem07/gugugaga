@@ -242,7 +242,7 @@ private fun SummaryStatCard(
             ) {
                 AppleIconBadge(
                     icon = icon,
-                    tint = accent,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     size = 24.dp,
                     iconSize = 13.dp,
                     cornerRadius = 7.dp
@@ -295,7 +295,7 @@ private fun ChartContainerCard(
             ) {
                 AppleIconBadge(
                     icon = icon,
-                    tint = accent,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     size = 28.dp,
                     iconSize = 15.dp,
                     cornerRadius = 8.dp

@@ -282,7 +282,7 @@ internal fun HomeScreenContent(
                             else -> strings.heartRateCheckTrend
                         },
                         icon = Icons.Rounded.Favorite,
-                        accent = LocalDataColors.current.heart,
+                        accent = MaterialTheme.colorScheme.onSurface,
                         onClick = { onOpenLogSheet(VitalType.HEART_RATE) },
                         modifier = Modifier.weight(1f)
                     )
@@ -292,7 +292,7 @@ internal fun HomeScreenContent(
                         value = if (uiState.profile.bmi > 0) "${uiState.profile.bmi}" else "—",
                         subtitle = "${strings.bmiLabel(uiState.profile.bmiCategory)} · ${"%.1f".format(uiState.profile.weightKg)} kg",
                         icon = Icons.Rounded.MonitorWeight,
-                        accent = LocalDataColors.current.positive,
+                        accent = MaterialTheme.colorScheme.onSurface,
                         onClick = { onOpenLogSheet(VitalType.WEIGHT) },
                         modifier = Modifier.weight(1f)
                     )
@@ -393,7 +393,7 @@ private fun AppleHomeHeader(
                     Icon(
                         imageVector = Icons.Rounded.NotificationsActive,
                         contentDescription = strings.remindersTitle,
-                        tint = dataColors.heart,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
@@ -452,7 +452,7 @@ private fun CalorieTrackerCard(
                 ) {
                     AppleIconBadge(
                         icon = Icons.Rounded.LocalFireDepartment,
-                        tint = dataColors.steps,
+                        accented = true,
                         size = 30.dp,
                         iconSize = 17.dp
                     )
@@ -464,12 +464,12 @@ private fun CalorieTrackerCard(
 
                 Surface(
                     shape = RoundedCornerShape(999.dp),
-                    color = dataColors.positive.copy(alpha = 0.13f)
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
                         text = strings.weightSummaryFormat(currentWeightKg, targetWeightKg),
                         style = MaterialTheme.typography.labelMedium,
-                        color = dataColors.positive,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
@@ -513,9 +513,9 @@ private fun CalorieTrackerCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        CalorieMiniStat(strings.caloriesInLabel, "${progress.consumedKcal}", dataColors.positive)
-                        CalorieMiniStat(strings.caloriesBurnedLabel, "-${progress.burnedKcal}", dataColors.heart)
-                        CalorieMiniStat(strings.caloriesNetLabel, "${progress.netKcal}", MaterialTheme.colorScheme.onSurface)
+                        CalorieMiniStat(strings.caloriesInLabel, "${progress.consumedKcal}", MaterialTheme.colorScheme.onSurface)
+                        CalorieMiniStat(strings.caloriesBurnedLabel, "-${progress.burnedKcal}", MaterialTheme.colorScheme.onSurfaceVariant)
+                        CalorieMiniStat(strings.caloriesNetLabel, "${progress.netKcal}", MaterialTheme.colorScheme.primary)
                     }
 
                     Spacer(modifier = Modifier.height(1.dp))
@@ -524,19 +524,19 @@ private fun CalorieTrackerCard(
                         label = strings.proteinLabel,
                         current = progress.proteinG,
                         goal = progress.plan.proteinGoalG,
-                        color = dataColors.positive
+                        color = MaterialTheme.colorScheme.primary
                     )
                     MacroProgressLine(
                         label = strings.carbsLabel,
                         current = progress.carbsG,
                         goal = progress.plan.carbsGoalG,
-                        color = dataColors.steps
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                     )
                     MacroProgressLine(
                         label = strings.fatLabel,
                         current = progress.fatG,
                         goal = progress.plan.fatGoalG,
-                        color = dataColors.sleep
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
                 }
             }
@@ -555,13 +555,11 @@ private fun CalorieTrackerCard(
                 AppleTintedPillButton(
                     text = strings.logExerciseShort,
                     onClick = onLogExercise,
-                    tint = dataColors.steps,
                     modifier = Modifier.weight(1f)
                 )
                 AppleTintedPillButton(
                     text = strings.logWeightShort,
                     onClick = onLogWeight,
-                    tint = dataColors.sleep,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -663,10 +661,11 @@ private fun CompanionCoachAndReadinessCard(
                         modifier = Modifier.width(132.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        MiniScoreBar(strings.vitalShortChip(VitalType.WATER), score.hydrationScore, dataColors.water)
-                        MiniScoreBar(strings.vitalShortChip(VitalType.SLEEP), score.sleepScore, dataColors.sleep)
-                        MiniScoreBar(strings.vitalShortChip(VitalType.HEART_RATE), score.heartRateScore, dataColors.heart)
-                        MiniScoreBar(strings.vitalShortChip(VitalType.STEPS), score.activityScore, dataColors.steps)
+                        val neutralBar = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.WATER), score.hydrationScore, MaterialTheme.colorScheme.primary)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.SLEEP), score.sleepScore, neutralBar)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.HEART_RATE), score.heartRateScore, neutralBar)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.STEPS), score.activityScore, neutralBar)
                     }
                 }
             }
@@ -710,16 +709,16 @@ private fun MacroProgressLine(label: String, current: Int, goal: Int, color: Col
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-        LinearProgressIndicator(
-            progress = { ratio },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(5.dp)
-                .clip(RoundedCornerShape(999.dp)),
-            color = color,
-            trackColor = color.copy(alpha = 0.16f),
-            strokeCap = StrokeCap.Round
-        )
+            LinearProgressIndicator(
+                progress = { ratio },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.5.dp)
+                    .clip(RoundedCornerShape(999.dp)),
+                color = color,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round
+            )
     }
 }
 
@@ -748,7 +747,7 @@ private fun MiniScoreBar(label: String, score: Int, color: Color) {
                 .height(4.5.dp)
                 .clip(RoundedCornerShape(999.dp)),
             color = color,
-            trackColor = color.copy(alpha = 0.16f),
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
             strokeCap = StrokeCap.Round
         )
     }
@@ -930,14 +929,13 @@ private fun SleepTrackerCard(
                         text = strings.sleepStartBtn,
                         icon = Icons.Rounded.Bedtime,
                         onClick = onStartSleep,
-                        tint = sleepColor,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         filled = true,
                         modifier = Modifier.weight(1f)
                     )
                     AppleTintedPillButton(
                         text = strings.sleepManualBtn,
-                        onClick = onManualEntry,
-                        tint = sleepColor
+                        onClick = onManualEntry
                     )
                 }
             }
@@ -1040,10 +1038,10 @@ private fun StepsLiveCard(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
+                    .height(5.dp)
                     .clip(RoundedCornerShape(999.dp)),
-                color = if (progress >= 1f) dataColors.positive else dataColors.steps,
-                trackColor = dataColors.steps.copy(alpha = 0.16f),
+                color = if (progress >= 1f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 strokeCap = StrokeCap.Round
             )
         }
@@ -1108,15 +1106,14 @@ private fun VitalLogRow(
     onDelete: () -> Unit
 ) {
     val strings = LocalStrings.current
-    val dataColors = LocalDataColors.current
-    val (icon, tint) = when (log.type) {
-        VitalType.WATER -> Icons.Rounded.WaterDrop to dataColors.water
-        VitalType.HEART_RATE -> Icons.Rounded.Favorite to dataColors.heart
-        VitalType.SLEEP -> Icons.Rounded.Bedtime to dataColors.sleep
-        VitalType.STEPS -> Icons.AutoMirrored.Rounded.DirectionsWalk to dataColors.steps
-        VitalType.MEAL -> Icons.Rounded.Restaurant to dataColors.positive
-        VitalType.EXERCISE -> Icons.Rounded.FitnessCenter to dataColors.heart
-        VitalType.WEIGHT -> Icons.Rounded.MonitorWeight to dataColors.sleep
+    val icon = when (log.type) {
+        VitalType.WATER -> Icons.Rounded.WaterDrop
+        VitalType.HEART_RATE -> Icons.Rounded.Favorite
+        VitalType.SLEEP -> Icons.Rounded.Bedtime
+        VitalType.STEPS -> Icons.AutoMirrored.Rounded.DirectionsWalk
+        VitalType.MEAL -> Icons.Rounded.Restaurant
+        VitalType.EXERCISE -> Icons.Rounded.FitnessCenter
+        VitalType.WEIGHT -> Icons.Rounded.MonitorWeight
     }
 
     val unit = strings.vitalUnit(log.type)
@@ -1144,7 +1141,7 @@ private fun VitalLogRow(
     ) {
         AppleIconBadge(
             icon = icon,
-            tint = tint,
+            accented = log.type == VitalType.MEAL,
             size = 34.dp,
             iconSize = 18.dp,
             cornerRadius = 10.dp

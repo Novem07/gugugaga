@@ -287,13 +287,13 @@ private fun ReminderCard(
 ) {
     val strings = LocalStrings.current
     val dataColors = LocalDataColors.current
-    val (icon, tint) = when (reminder.type) {
-        ReminderType.WEIGH_IN -> Icons.Rounded.MonitorWeight to dataColors.positive
+    val icon = when (reminder.type) {
+        ReminderType.WEIGH_IN -> Icons.Rounded.MonitorWeight
         ReminderType.BREAKFAST, ReminderType.LUNCH, ReminderType.DINNER, ReminderType.SNACK ->
-            Icons.Rounded.Restaurant to dataColors.steps
-        ReminderType.WATER -> Icons.Rounded.WaterDrop to dataColors.water
-        ReminderType.CALORIE_REVIEW -> Icons.Rounded.NotificationsActive to dataColors.sleep
-        ReminderType.CUSTOM -> Icons.Rounded.Schedule to MaterialTheme.colorScheme.primary
+            Icons.Rounded.Restaurant
+        ReminderType.WATER -> Icons.Rounded.WaterDrop
+        ReminderType.CALORIE_REVIEW -> Icons.Rounded.NotificationsActive
+        ReminderType.CUSTOM -> Icons.Rounded.Schedule
     }
 
     EditorialCard(
@@ -309,9 +309,9 @@ private fun ReminderCard(
         ) {
             AppleIconBadge(
                 icon = icon,
-                tint = tint,
+                accented = reminder.isEnabled,
                 size = 38.dp,
-                iconSize = 20.dp,
+                iconSize = 19.dp,
                 cornerRadius = 11.dp
             )
 
@@ -325,13 +325,13 @@ private fun ReminderCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = tint.copy(alpha = 0.13f)
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
                             text = reminder.formattedTime,
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = tint,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 2.dp)
                         )
                     }

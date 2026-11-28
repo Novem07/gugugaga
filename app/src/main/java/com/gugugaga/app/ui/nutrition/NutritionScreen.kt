@@ -45,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +62,6 @@ import com.gugugaga.app.ui.components.EditorialCard
 import com.gugugaga.app.ui.components.EmptyStateCard
 import com.gugugaga.app.ui.components.ErrorStateCard
 import com.gugugaga.app.ui.components.ShimmerBox
-import com.gugugaga.app.ui.theme.LocalDataColors
 import com.gugugaga.app.ui.theme.LocalStrings
 
 @Composable
@@ -270,7 +268,6 @@ private fun VietnameseMealCard(
     onQuickLog: () -> Unit
 ) {
     val strings = LocalStrings.current
-    val dataColors = LocalDataColors.current
     val lang = strings.language
     val fitsGoal = when (weightGoal) {
         WeightGoal.LOSE -> meal.calories <= 390
@@ -290,23 +287,16 @@ private fun VietnameseMealCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(78.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                dataColors.positive.copy(alpha = 0.16f),
-                                dataColors.steps.copy(alpha = 0.16f)
-                            )
-                        )
-                    ),
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Restaurant,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-                    modifier = Modifier.size(28.dp)
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(26.dp)
                 )
                 if (meal.imageUrl.isNotBlank()) {
                     AsyncImage(

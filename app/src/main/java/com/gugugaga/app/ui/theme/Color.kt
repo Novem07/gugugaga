@@ -2,41 +2,36 @@ package com.gugugaga.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Apple HIG System Palette harmonized with C.C. (Code Geass) Emerald & Golden Amber
-val EmeraldPrimaryLight = Color(0xFF1D9A6C)
-val EmeraldPrimaryDark = Color(0xFF30D158) // Apple System Green Dark
-val EmeraldTintLight = Color(0xFFE3F7EE)
-val EmeraldTintDark = Color(0xFF132D21)
+// Strict 90/8/2 Palette: Monochrome Apple Surfaces + Single C.C. Emerald Accent + Muted Alert
+val EmeraldPrimaryLight = Color(0xFF18865E)
+val EmeraldPrimaryDark = Color(0xFF32D583)
+val EmeraldTintLight = Color(0xFFEAF6F1)
+val EmeraldTintDark = Color(0xFF12281F)
 
-val AmberAccentLight = Color(0xFFE68A00)
-val AmberAccentDark = Color(0xFFFFB340)
+// Restrained Monochrome + Semantic Tones (No Rainbow Noise)
+val DataAlertLight = Color(0xFFD64545)
+val DataAlertDark = Color(0xFFFF6B6B)
+val DataNeutralStrongLight = Color(0xFF2C2C2E)
+val DataNeutralStrongDark = Color(0xFFD1D1D6)
+val DataNeutralMutedLight = Color(0xFF767680)
+val DataNeutralMutedDark = Color(0xFF8E8E93)
+val DataPositiveLight = EmeraldPrimaryLight
+val DataPositiveDark = EmeraldPrimaryDark
 
-// Authentic Apple Health & Fitness Semantic Data Colors
-val DataHeartLight = Color(0xFFFF3B30)
-val DataHeartDark = Color(0xFFFF453A)
-val DataWaterLight = Color(0xFF007AFF)
-val DataWaterDark = Color(0xFF0A84FF)
-val DataSleepLight = Color(0xFF5856D6)
-val DataSleepDark = Color(0xFF5E5CE6)
-val DataStepsLight = Color(0xFFFF9500)
-val DataStepsDark = Color(0xFFFF9F0A)
-val DataPositiveLight = Color(0xFF1D9A6C)
-val DataPositiveDark = Color(0xFF30D158)
+// Apple Minimalist Grouped Surfaces — Light Mode (90% neutral canvas)
+val BackgroundLight = Color(0xFFF5F5F7)
+val SurfaceLight = Color(0xFFFFFFFF)
+val SurfaceSubtleLight = Color(0xFFEDEDF0)
+val HairlineLight = Color(0xFFE5E5EA)
+val InkPrimaryLight = Color(0xFF111113)
+val InkSecondaryLight = Color(0xFF6E6E73)
+val GlassBorderLight = Color(0xFFE6E6EB)
 
-// Apple iOS System Grouped Surfaces — Light Mode
-val BackgroundLight = Color(0xFFF2F2F7)      // systemGroupedBackground
-val SurfaceLight = Color(0xFFFFFFFF)         // secondarySystemGroupedBackground
-val SurfaceSubtleLight = Color(0xFFE9E9EE)   // systemFill / grouped nested
-val HairlineLight = Color(0xFFE2E2E7)        // separator
-val InkPrimaryLight = Color(0xFF000000)      // label
-val InkSecondaryLight = Color(0xFF6C6C70)    // secondaryLabel
-val GlassBorderLight = Color(0x14000000)
-
-// Apple iOS True OLED Surfaces — Dark Mode
-val BackgroundDark = Color(0xFF000000)       // pure OLED black
-val SurfaceDark = Color(0xFF1C1C1E)          // secondarySystemGroupedBackground
-val SurfaceSubtleDark = Color(0xFF2C2C2E)    // tertiarySystemGroupedBackground
-val HairlineDark = Color(0xFF323236)         // separator dark
-val InkPrimaryDark = Color(0xFFFFFFFF)       // label dark
-val InkSecondaryDark = Color(0xFF98989F)     // secondaryLabel dark
-val GlassBorderDark = Color(0x1FFFFFFF)
+// Apple Minimalist True OLED Surfaces — Dark Mode
+val BackgroundDark = Color(0xFF000000)
+val SurfaceDark = Color(0xFF161618)
+val SurfaceSubtleDark = Color(0xFF232326)
+val HairlineDark = Color(0xFF2A2A2E)
+val InkPrimaryDark = Color(0xFFF5F5F7)
+val InkSecondaryDark = Color(0xFF8E8E93)
+val GlassBorderDark = Color(0xFF26262A)

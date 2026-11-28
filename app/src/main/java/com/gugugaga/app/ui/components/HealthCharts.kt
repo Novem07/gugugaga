@@ -46,25 +46,24 @@ fun CalorieProgressRing(
     goalKcal: Int,
     status: CalorieStatus,
     weightGoal: WeightGoal,
-    size: Dp = 120.dp,
+    size: Dp = 116.dp,
     modifier: Modifier = Modifier
 ) {
     val rawProgress = if (goalKcal > 0) (netKcal.toFloat() / goalKcal.toFloat()).coerceIn(0f, 1f) else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = rawProgress,
-        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
         label = "calorie_ring"
     )
     val dataColors = LocalDataColors.current
-    val (startColor, endColor) = when {
-        status == CalorieStatus.ON_TRACK -> dataColors.positive to Color(0xFF5CE1A8)
-        weightGoal == WeightGoal.LOSE && status == CalorieStatus.OVER_TARGET -> dataColors.heart to Color(0xFFFF6961)
-        status == CalorieStatus.OVER_TARGET -> dataColors.heart to dataColors.steps
-        else -> dataColors.steps to dataColors.gold
+    val ringColor = when {
+        weightGoal == WeightGoal.LOSE && status == CalorieStatus.OVER_TARGET -> dataColors.heart
+        status == CalorieStatus.OVER_TARGET -> dataColors.heart
+        else -> MaterialTheme.colorScheme.primary
     }
-    val trackColor = startColor.copy(alpha = if (dataColors.isDark) 0.20f else 0.14f)
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val density = LocalDensity.current
-    val strokePx = remember(density) { with(density) { 12.dp.toPx() } }
+    val strokePx = remember(density) { with(density) { 10.dp.toPx() } }
     val ringStroke = remember(strokePx) { Stroke(width = strokePx, cap = StrokeCap.Round) }
 
     Box(
@@ -87,9 +86,7 @@ fun CalorieProgressRing(
 
             if (animatedProgress > 0f) {
                 drawArc(
-                    brush = Brush.linearGradient(
-                        colors = listOf(startColor, endColor)
-                    ),
+                    color = ringColor,
                     startAngle = -90f,
                     sweepAngle = animatedProgress * 360f,
                     useCenter = false,
@@ -120,20 +117,23 @@ fun CalorieProgressRing(
 fun HydrationProgressRing(
     currentMl: Int,
     goalMl: Int,
-    size: Dp = 112.dp,
+    size: Dp = 104.dp,
     modifier: Modifier = Modifier
 ) {
     val rawProgress = if (goalMl > 0) (currentMl.toFloat() / goalMl.toFloat()).coerceIn(0f, 1f) else 0f
     val animatedProgress by animateFloatAsState(
         targetValue = rawProgress,
-        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
         label = "hydration_ring"
     )
-    val dataColors = LocalDataColors.current
-    val activeColor = if (rawProgress >= 1f) dataColors.positive else dataColors.water
-    val trackColor = activeColor.copy(alpha = if (dataColors.isDark) 0.22f else 0.14f)
+    val activeColor = if (rawProgress >= 1f) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val density = LocalDensity.current
-    val strokePx = remember(density) { with(density) { 11.dp.toPx() } }
+    val strokePx = remember(density) { with(density) { 9.dp.toPx() } }
     val ringStroke = remember(strokePx) { Stroke(width = strokePx, cap = StrokeCap.Round) }
 
     Box(
@@ -156,9 +156,7 @@ fun HydrationProgressRing(
 
             if (animatedProgress > 0f) {
                 drawArc(
-                    brush = Brush.linearGradient(
-                        colors = listOf(activeColor, activeColor.copy(alpha = 0.72f))
-                    ),
+                    color = activeColor,
                     startAngle = -90f,
                     sweepAngle = animatedProgress * 360f,
                     useCenter = false,
@@ -200,15 +198,17 @@ fun CalorieBarChart(
         ).toFloat()
     }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val dataColors = LocalDataColors.current
-    val goalLineColor = dataColors.positive.copy(alpha = 0.7f)
-    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val neutralBarColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
+    val alertColor = LocalDataColors.current.heart
+    val goalLineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(155.dp)
+                .height(148.dp)
         ) {
             if (summaries.isEmpty()) return@Canvas
             val padH = 6.dp.toPx()
@@ -222,12 +222,12 @@ fun CalorieBarChart(
                 color = goalLineColor,
                 start = Offset(padH, goalY),
                 end = Offset(size.width - padH, goalY),
-                strokeWidth = 1.4.dp.toPx(),
+                strokeWidth = 1.dp.toPx(),
                 pathEffect = dashEffect
             )
 
             val slotWidth = chartW / summaries.size.coerceAtLeast(1)
-            val barWidth = (slotWidth * 0.46f).coerceIn(6.dp.toPx(), 20.dp.toPx())
+            val barWidth = (slotWidth * 0.44f).coerceIn(6.dp.toPx(), 18.dp.toPx())
             val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
 
             summaries.forEachIndexed { index, summary ->
@@ -238,7 +238,7 @@ fun CalorieBarChart(
                 val top = padTop + chartH - barHeight
 
                 drawRoundRect(
-                    color = trackColor.copy(alpha = 0.55f),
+                    color = trackColor.copy(alpha = 0.7f),
                     topLeft = Offset(left, padTop),
                     size = Size(barWidth, chartH),
                     cornerRadius = radius
@@ -246,20 +246,16 @@ fun CalorieBarChart(
 
                 val barColor = when {
                     net == 0 -> trackColor
-                    weightGoal == WeightGoal.LOSE && net <= goalKcal + 100 -> dataColors.positive
-                    weightGoal == WeightGoal.LOSE -> dataColors.heart
-                    weightGoal == WeightGoal.GAIN && net >= goalKcal - 100 -> dataColors.positive
-                    weightGoal == WeightGoal.GAIN -> dataColors.steps
-                    abs(net - goalKcal) <= 200 -> dataColors.positive
-                    else -> dataColors.steps
+                    weightGoal == WeightGoal.LOSE && net <= goalKcal + 100 -> primaryColor
+                    weightGoal == WeightGoal.LOSE -> alertColor
+                    weightGoal == WeightGoal.GAIN && net >= goalKcal - 100 -> primaryColor
+                    weightGoal == WeightGoal.GAIN -> neutralBarColor
+                    abs(net - goalKcal) <= 200 -> primaryColor
+                    else -> neutralBarColor
                 }
 
                 drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(barColor, barColor.copy(alpha = 0.78f)),
-                        startY = top,
-                        endY = padTop + chartH
-                    ),
+                    color = barColor,
                     topLeft = Offset(left, top),
                     size = Size(barWidth, barHeight),
                     cornerRadius = radius
@@ -279,21 +275,20 @@ fun WeightTrendChart(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalStrings.current
-    val dataColors = LocalDataColors.current
     val points = remember(summaries) {
         summaries.mapIndexedNotNull { index, s -> s.latestWeightKg?.let { index to it } }
     }
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val lineColor = dataColors.positive
-    val targetLineColor = dataColors.steps.copy(alpha = 0.8f)
+    val lineColor = MaterialTheme.colorScheme.primary
+    val targetLineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f) }
 
     if (points.isEmpty()) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(145.dp),
+                .height(140.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -317,7 +312,7 @@ fun WeightTrendChart(
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(155.dp)
+                .height(148.dp)
         ) {
             val padH = 12.dp.toPx()
             val padV = 14.dp.toPx()
@@ -327,10 +322,10 @@ fun WeightTrendChart(
             for (i in 0..2) {
                 val y = padV + (chartH / 2f) * i
                 drawLine(
-                    color = gridColor.copy(alpha = 0.7f),
+                    color = gridColor.copy(alpha = 0.6f),
                     start = Offset(padH, y),
                     end = Offset(size.width - padH, y),
-                    strokeWidth = 0.8.dp.toPx(),
+                    strokeWidth = 0.75.dp.toPx(),
                     pathEffect = dashEffect
                 )
             }
@@ -341,7 +336,7 @@ fun WeightTrendChart(
                 color = targetLineColor,
                 start = Offset(padH, targetY),
                 end = Offset(size.width - padH, targetY),
-                strokeWidth = 1.4.dp.toPx(),
+                strokeWidth = 1.dp.toPx(),
                 pathEffect = dashEffect
             )
 
@@ -374,7 +369,7 @@ fun WeightTrendChart(
                 drawPath(
                     path = fillPath,
                     brush = Brush.verticalGradient(
-                        colors = listOf(lineColor.copy(alpha = 0.22f), Color.Transparent),
+                        colors = listOf(lineColor.copy(alpha = 0.14f), Color.Transparent),
                         startY = padV,
                         endY = padV + chartH
                     )
@@ -383,13 +378,13 @@ fun WeightTrendChart(
                 drawPath(
                     path = strokePath,
                     color = lineColor,
-                    style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
 
             offsets.forEach { pt ->
-                drawCircle(color = lineColor, radius = 4.5.dp.toPx(), center = pt)
-                drawCircle(color = surfaceColor, radius = 2.2.dp.toPx(), center = pt)
+                drawCircle(color = lineColor, radius = 4.dp.toPx(), center = pt)
+                drawCircle(color = surfaceColor, radius = 2.dp.toPx(), center = pt)
             }
         }
 
@@ -404,20 +399,19 @@ fun HeartRateLineChart(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalStrings.current
-    val dataColors = LocalDataColors.current
     val points = remember(summaries) {
         summaries.mapIndexedNotNull { index, s -> s.avgHeartRateBpm?.let { index to it } }
     }
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val lineColor = dataColors.heart
+    val lineColor = MaterialTheme.colorScheme.onSurface
     val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f) }
 
     if (points.isEmpty()) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(150.dp),
+                .height(140.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -437,7 +431,7 @@ fun HeartRateLineChart(
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(155.dp)
+                .height(148.dp)
         ) {
             val padH = 12.dp.toPx()
             val padV = 14.dp.toPx()
@@ -447,10 +441,10 @@ fun HeartRateLineChart(
             for (i in 0..2) {
                 val y = padV + (chartH / 2f) * i
                 drawLine(
-                    color = gridColor.copy(alpha = 0.7f),
+                    color = gridColor.copy(alpha = 0.6f),
                     start = Offset(padH, y),
                     end = Offset(size.width - padH, y),
-                    strokeWidth = 0.8.dp.toPx(),
+                    strokeWidth = 0.75.dp.toPx(),
                     pathEffect = dashEffect
                 )
             }
@@ -484,7 +478,7 @@ fun HeartRateLineChart(
                 drawPath(
                     path = fillPath,
                     brush = Brush.verticalGradient(
-                        colors = listOf(lineColor.copy(alpha = 0.18f), Color.Transparent),
+                        colors = listOf(lineColor.copy(alpha = 0.10f), Color.Transparent),
                         startY = padV,
                         endY = padV + chartH
                     )
@@ -493,13 +487,13 @@ fun HeartRateLineChart(
                 drawPath(
                     path = strokePath,
                     color = lineColor,
-                    style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
 
             offsets.forEach { pt ->
-                drawCircle(color = lineColor, radius = 4.5.dp.toPx(), center = pt)
-                drawCircle(color = surfaceColor, radius = 2.2.dp.toPx(), center = pt)
+                drawCircle(color = lineColor, radius = 4.dp.toPx(), center = pt)
+                drawCircle(color = surfaceColor, radius = 2.dp.toPx(), center = pt)
             }
         }
 
@@ -518,15 +512,16 @@ fun HydrationBarChart(
         maxOf(goalMl, summaries.maxOfOrNull { it.totalWaterMl } ?: goalMl, 500).toFloat()
     }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val dataColors = LocalDataColors.current
-    val goalLineColor = dataColors.positive.copy(alpha = 0.65f)
-    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val neutralBarColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.30f)
+    val goalLineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(155.dp)
+                .height(148.dp)
         ) {
             if (summaries.isEmpty()) return@Canvas
             val padH = 6.dp.toPx()
@@ -540,12 +535,12 @@ fun HydrationBarChart(
                 color = goalLineColor,
                 start = Offset(padH, goalY),
                 end = Offset(size.width - padH, goalY),
-                strokeWidth = 1.2.dp.toPx(),
+                strokeWidth = 1.dp.toPx(),
                 pathEffect = dashEffect
             )
 
             val slotWidth = chartW / summaries.size.coerceAtLeast(1)
-            val barWidth = (slotWidth * 0.46f).coerceIn(6.dp.toPx(), 20.dp.toPx())
+            val barWidth = (slotWidth * 0.44f).coerceIn(6.dp.toPx(), 18.dp.toPx())
             val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
 
             summaries.forEachIndexed { index, summary ->
@@ -555,19 +550,15 @@ fun HydrationBarChart(
                 val top = padTop + chartH - barHeight
 
                 drawRoundRect(
-                    color = trackColor.copy(alpha = 0.55f),
+                    color = trackColor.copy(alpha = 0.7f),
                     topLeft = Offset(left, padTop),
                     size = Size(barWidth, chartH),
                     cornerRadius = radius
                 )
 
-                val color = if (summary.totalWaterMl >= goalMl) dataColors.positive else dataColors.water
+                val color = if (summary.totalWaterMl >= goalMl) primaryColor else neutralBarColor
                 drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(color, color.copy(alpha = 0.78f)),
-                        startY = top,
-                        endY = padTop + chartH
-                    ),
+                    color = color,
                     topLeft = Offset(left, top),
                     size = Size(barWidth, barHeight),
                     cornerRadius = radius
@@ -623,20 +614,22 @@ fun BmiGaugeBar(
     )
     val indicatorColor = MaterialTheme.colorScheme.onSurface
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val dataColors = LocalDataColors.current
+    val trackMuted = MaterialTheme.colorScheme.surfaceVariant
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val alertColor = LocalDataColors.current.heart
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(22.dp)
     ) {
-        val barHeight = 7.dp.toPx()
+        val barHeight = 6.dp.toPx()
         val barTop = (size.height - barHeight) / 2f
         val segments = listOf(
-            0.20f to dataColors.water,
-            0.30f to dataColors.positive,
-            0.23f to dataColors.steps,
-            0.27f to dataColors.heart
+            0.20f to trackMuted,
+            0.30f to primaryColor,
+            0.23f to indicatorColor.copy(alpha = 0.35f),
+            0.27f to alertColor.copy(alpha = 0.75f)
         )
         var startX = 0f
         segments.forEach { (fraction, color) ->
@@ -645,13 +638,13 @@ fun BmiGaugeBar(
                 color = color,
                 topLeft = Offset(startX, barTop),
                 size = Size((segW - 3.dp.toPx()).coerceAtLeast(1f), barHeight),
-                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
             )
             startX += segW
         }
 
         val cx = (animatedPos * size.width).coerceIn(8.dp.toPx(), size.width - 8.dp.toPx())
-        drawCircle(color = indicatorColor, radius = 7.dp.toPx(), center = Offset(cx, size.height / 2f))
-        drawCircle(color = surfaceColor, radius = 3.dp.toPx(), center = Offset(cx, size.height / 2f))
+        drawCircle(color = indicatorColor, radius = 6.5.dp.toPx(), center = Offset(cx, size.height / 2f))
+        drawCircle(color = surfaceColor, radius = 2.8.dp.toPx(), center = Offset(cx, size.height / 2f))
     }
 }

@@ -229,7 +229,7 @@ internal fun ProfileScreenContent(
                     ) {
                         AppleIconBadge(
                             icon = Icons.Rounded.NotificationsActive,
-                            tint = dataColors.heart,
+                            accented = true,
                             size = 34.dp,
                             iconSize = 18.dp,
                             cornerRadius = 10.dp
