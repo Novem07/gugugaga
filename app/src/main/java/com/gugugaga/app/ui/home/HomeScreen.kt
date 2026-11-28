@@ -126,13 +126,67 @@ fun HomeScreen(
         }
     }
 
+    HomeScreenContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onOpenReminders = onOpenReminders,
+        onSelectWeightGoal = viewModel::selectWeightGoal,
+        onQuickAddWater = viewModel::quickAddWater,
+        onStartSleep = viewModel::startSleep,
+        onWakeUp = viewModel::finishSleep,
+        onCancelSleep = viewModel::cancelSleep,
+        onRequestStepPermission = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            }
+        },
+        onOpenLogSheet = { sheetVitalType = it },
+        onDeleteLog = viewModel::deleteLog
+    )
+
+    sheetVitalType?.let { type ->
+        LogVitalSheet(
+            initialType = type,
+            currentWeightKg = uiState.profile.weightKg,
+            onDismiss = { sheetVitalType = null },
+            onConfirm = { selectedType, value, note, proteinG, carbsG, fatG, mealSlot ->
+                viewModel.logVital(
+                    type = selectedType,
+                    value = value,
+                    note = note,
+                    proteinG = proteinG,
+                    carbsG = carbsG,
+                    fatG = fatG,
+                    mealSlot = mealSlot
+                )
+            }
+        )
+    }
+}
+
+@Composable
+internal fun HomeScreenContent(
+    uiState: HomeUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onOpenReminders: () -> Unit = {},
+    onSelectWeightGoal: (WeightGoal) -> Unit = {},
+    onQuickAddWater: (Int) -> Unit = {},
+    onStartSleep: () -> Unit = {},
+    onWakeUp: () -> Unit = {},
+    onCancelSleep: () -> Unit = {},
+    onRequestStepPermission: () -> Unit = {},
+    onOpenLogSheet: (VitalType) -> Unit = {},
+    onDeleteLog: (VitalLog) -> Unit = {}
+) {
+    val strings = LocalStrings.current
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { sheetVitalType = VitalType.MEAL },
+                onClick = { onOpenLogSheet(VitalType.MEAL) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),
@@ -164,10 +218,10 @@ fun HomeScreen(
                     weightGoal = uiState.profile.weightGoal,
                     currentWeightKg = uiState.profile.weightKg,
                     targetWeightKg = uiState.profile.targetWeightKg,
-                    onSelectWeightGoal = viewModel::selectWeightGoal,
-                    onLogMeal = { sheetVitalType = VitalType.MEAL },
-                    onLogExercise = { sheetVitalType = VitalType.EXERCISE },
-                    onLogWeight = { sheetVitalType = VitalType.WEIGHT }
+                    onSelectWeightGoal = onSelectWeightGoal,
+                    onLogMeal = { onOpenLogSheet(VitalType.MEAL) },
+                    onLogExercise = { onOpenLogSheet(VitalType.EXERCISE) },
+                    onLogWeight = { onOpenLogSheet(VitalType.WEIGHT) }
                 )
             }
 
@@ -182,7 +236,7 @@ fun HomeScreen(
                 HydrationCard(
                     currentMl = uiState.summary.totalWaterMl,
                     goalMl = uiState.profile.waterGoalMl,
-                    onQuickAdd = viewModel::quickAddWater
+                    onQuickAdd = onQuickAddWater
                 )
             }
 
@@ -191,10 +245,10 @@ fun HomeScreen(
                     loggedSleepHours = uiState.summary.sleepHours,
                     sleepGoalHours = uiState.profile.sleepGoalHours,
                     activeSleepStartMillis = uiState.activeSleepStartMillis,
-                    onStartSleep = viewModel::startSleep,
-                    onWakeUp = viewModel::finishSleep,
-                    onCancelSleep = viewModel::cancelSleep,
-                    onManualEntry = { sheetVitalType = VitalType.SLEEP }
+                    onStartSleep = onStartSleep,
+                    onWakeUp = onWakeUp,
+                    onCancelSleep = onCancelSleep,
+                    onManualEntry = { onOpenLogSheet(VitalType.SLEEP) }
                 )
             }
 
@@ -204,12 +258,8 @@ fun HomeScreen(
                     goal = uiState.profile.stepsGoal,
                     hasSensor = uiState.hasHardwareStepSensor,
                     isAuthorized = uiState.isStepSensorAuthorized,
-                    onRequestPermission = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
-                        }
-                    },
-                    onManualLog = { sheetVitalType = VitalType.STEPS }
+                    onRequestPermission = onRequestStepPermission,
+                    onManualLog = { onOpenLogSheet(VitalType.STEPS) }
                 )
             }
 
@@ -227,7 +277,7 @@ fun HomeScreen(
                             else -> strings.heartRateCheckTrend
                         },
                         dotColor = LocalDataColors.current.heart,
-                        onClick = { sheetVitalType = VitalType.HEART_RATE },
+                        onClick = { onOpenLogSheet(VitalType.HEART_RATE) },
                         modifier = Modifier.weight(1f)
                     )
 
@@ -236,7 +286,7 @@ fun HomeScreen(
                         value = if (uiState.profile.bmi > 0) "${uiState.profile.bmi}" else "—",
                         subtitle = "${strings.bmiLabel(uiState.profile.bmiCategory)} · ${"%.1f".format(uiState.profile.weightKg)} kg",
                         dotColor = LocalDataColors.current.positive,
-                        onClick = { sheetVitalType = VitalType.WEIGHT },
+                        onClick = { onOpenLogSheet(VitalType.WEIGHT) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -270,32 +320,13 @@ fun HomeScreen(
                             }
                             VitalLogRow(
                                 log = log,
-                                onDelete = { viewModel.deleteLog(log) }
+                                onDelete = { onDeleteLog(log) }
                             )
                         }
                     }
                 }
             }
         }
-    }
-
-    sheetVitalType?.let { type ->
-        LogVitalSheet(
-            initialType = type,
-            currentWeightKg = uiState.profile.weightKg,
-            onDismiss = { sheetVitalType = null },
-            onConfirm = { selectedType, value, note, proteinG, carbsG, fatG, mealSlot ->
-                viewModel.logVital(
-                    type = selectedType,
-                    value = value,
-                    note = note,
-                    proteinG = proteinG,
-                    carbsG = carbsG,
-                    fatG = fatG,
-                    mealSlot = mealSlot
-                )
-            }
-        )
     }
 }
 

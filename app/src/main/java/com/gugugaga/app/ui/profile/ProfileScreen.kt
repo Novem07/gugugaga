@@ -62,8 +62,40 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val strings = LocalStrings.current
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.onScreenVisible()
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.snackbarMessages.collect { msg ->
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
+
+    ProfileScreenContent(
+        uiState = uiState,
+        previewCaloriePlan = viewModel::previewCaloriePlan,
+        snackbarHostState = snackbarHostState,
+        onOpenReminders = onOpenReminders,
+        onUpdateLanguage = viewModel::updateLanguage,
+        onUpdateThemeMode = viewModel::updateThemeMode,
+        onSaveProfile = viewModel::saveProfile
+    )
+}
+
+@Composable
+internal fun ProfileScreenContent(
+    uiState: ProfileUiState,
+    previewCaloriePlan: (UserProfile) -> com.gugugaga.app.domain.model.CaloriePlan,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onOpenReminders: () -> Unit = {},
+    onUpdateLanguage: (AppLanguage) -> Unit = {},
+    onUpdateThemeMode: (ThemeMode) -> Unit = {},
+    onSaveProfile: (UserProfile) -> Unit = {}
+) {
+    val strings = LocalStrings.current
 
     var name by remember(uiState.profile.displayName) { mutableStateOf(uiState.profile.displayName) }
     var waterGoal by remember(uiState.profile.waterGoalMl) { mutableStateOf(uiState.profile.waterGoalMl.toString()) }
@@ -109,17 +141,7 @@ fun ProfileScreen(
     }
 
     val previewPlan = remember(previewProfile) {
-        viewModel.previewCaloriePlan(previewProfile)
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.onScreenVisible()
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.snackbarMessages.collect { msg ->
-            snackbarHostState.showSnackbar(msg)
-        }
+        previewCaloriePlan(previewProfile)
     }
 
     Scaffold(
@@ -340,7 +362,7 @@ fun ProfileScreen(
                                 options = AppLanguage.entries,
                                 selected = uiState.profile.language,
                                 labelProvider = { if (it == AppLanguage.VI) "Tiếng Việt" else "English" },
-                                onSelect = viewModel::updateLanguage
+                                onSelect = onUpdateLanguage
                             )
                         }
 
@@ -355,7 +377,7 @@ fun ProfileScreen(
                                 options = ThemeMode.entries,
                                 selected = uiState.profile.themeMode,
                                 labelProvider = strings::themeLabel,
-                                onSelect = viewModel::updateThemeMode
+                                onSelect = onUpdateThemeMode
                             )
                         }
                     }
@@ -479,7 +501,7 @@ fun ProfileScreen(
                         Spacer(modifier = Modifier.height(2.dp))
 
                         Button(
-                            onClick = { viewModel.saveProfile(previewProfile) },
+                            onClick = { onSaveProfile(previewProfile) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp),

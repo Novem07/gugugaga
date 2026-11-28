@@ -77,6 +77,31 @@ fun NutritionScreen(
         }
     }
 
+    NutritionScreenContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onQueryChange = viewModel::onQueryChange,
+        onCategorySelect = viewModel::onCategorySelect,
+        onRetry = viewModel::retry,
+        onMealClick = onMealClick,
+        onToggleSave = viewModel::toggleSaveMeal,
+        onQuickLog = viewModel::quickLogMeal
+    )
+}
+
+@Composable
+internal fun NutritionScreenContent(
+    uiState: NutritionUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onQueryChange: (String) -> Unit = {},
+    onCategorySelect: (MealCategory) -> Unit = {},
+    onRetry: () -> Unit = {},
+    onMealClick: (String) -> Unit = {},
+    onToggleSave: (MealItem) -> Unit = {},
+    onQuickLog: (MealItem) -> Unit = {}
+) {
+    val strings = LocalStrings.current
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -98,7 +123,7 @@ fun NutritionScreen(
 
             OutlinedTextField(
                 value = uiState.query,
-                onValueChange = viewModel::onQueryChange,
+                onValueChange = onQueryChange,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
@@ -112,7 +137,7 @@ fun NutritionScreen(
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onQueryChange("") }) {
+                        IconButton(onClick = { onQueryChange("") }) {
                             Icon(Icons.Rounded.Clear, contentDescription = "Clear")
                         }
                     }
@@ -137,7 +162,7 @@ fun NutritionScreen(
                     Surface(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { viewModel.onCategorySelect(category) },
+                            .clickable { onCategorySelect(category) },
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -179,7 +204,7 @@ fun NutritionScreen(
                 is MealsFeedState.Error -> {
                     ErrorStateCard(
                         message = feed.message,
-                        onRetry = viewModel::retry,
+                        onRetry = onRetry,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
@@ -203,8 +228,8 @@ fun NutritionScreen(
                                     meal = meal,
                                     weightGoal = uiState.weightGoal,
                                     onClick = { onMealClick(meal.id) },
-                                    onToggleSave = { viewModel.toggleSaveMeal(meal) },
-                                    onQuickLog = { viewModel.quickLogMeal(meal) }
+                                    onToggleSave = { onToggleSave(meal) },
+                                    onQuickLog = { onQuickLog(meal) }
                                 )
                             }
                         }

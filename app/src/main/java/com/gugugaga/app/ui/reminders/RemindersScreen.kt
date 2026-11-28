@@ -102,6 +102,66 @@ fun RemindersScreen(
         }
     }
 
+    RemindersScreenContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onBack = onBack,
+        onRequestNotificationPermission = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        onSendTestNotification = {
+            if (!uiState.hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                viewModel.sendTestNotification()
+            }
+        },
+        onAddReminder = { showCreateDialog = true },
+        onToggleReminder = viewModel::toggleReminder,
+        onEditReminder = { editingReminder = it },
+        onDeleteReminder = viewModel::deleteReminder
+    )
+
+    editingReminder?.let { reminder ->
+        ReminderEditorDialog(
+            existing = reminder,
+            onDismiss = { editingReminder = null },
+            onSave = { title, note, hour, minute ->
+                viewModel.saveReminder(reminder, title, note, hour, minute)
+                editingReminder = null
+            }
+        )
+    }
+
+    if (showCreateDialog) {
+        ReminderEditorDialog(
+            existing = null,
+            onDismiss = { showCreateDialog = false },
+            onSave = { title, note, hour, minute ->
+                viewModel.saveReminder(null, title, note, hour, minute)
+                showCreateDialog = false
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RemindersScreenContent(
+    uiState: RemindersUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onBack: () -> Unit = {},
+    onRequestNotificationPermission: () -> Unit = {},
+    onSendTestNotification: () -> Unit = {},
+    onAddReminder: () -> Unit = {},
+    onToggleReminder: (HealthReminder, Boolean) -> Unit = { _, _ -> },
+    onEditReminder: (HealthReminder) -> Unit = {},
+    onDeleteReminder: (HealthReminder) -> Unit = {}
+) {
+    val strings = LocalStrings.current
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -127,7 +187,7 @@ fun RemindersScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showCreateDialog = true },
+                onClick = onAddReminder,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),
@@ -174,9 +234,7 @@ fun RemindersScreen(
                                 )
                             }
                             Button(
-                                onClick = {
-                                    notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                },
+                                onClick = onRequestNotificationPermission,
                                 shape = RoundedCornerShape(10.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
@@ -201,13 +259,7 @@ fun RemindersScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedButton(
-                            onClick = {
-                                if (!uiState.hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    viewModel.sendTestNotification()
-                                }
-                            },
+                            onClick = onSendTestNotification,
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
@@ -227,36 +279,14 @@ fun RemindersScreen(
                 ReminderCard(
                     reminder = reminder,
                     goal = uiState.weightGoal,
-                    onToggle = { enabled -> viewModel.toggleReminder(reminder, enabled) },
-                    onEdit = { editingReminder = reminder },
+                    onToggle = { enabled -> onToggleReminder(reminder, enabled) },
+                    onEdit = { onEditReminder(reminder) },
                     onDelete = if (reminder.isCustom) {
-                        { viewModel.deleteReminder(reminder) }
+                        { onDeleteReminder(reminder) }
                     } else null
                 )
             }
         }
-    }
-
-    editingReminder?.let { reminder ->
-        ReminderEditorDialog(
-            existing = reminder,
-            onDismiss = { editingReminder = null },
-            onSave = { title, note, hour, minute ->
-                viewModel.saveReminder(reminder, title, note, hour, minute)
-                editingReminder = null
-            }
-        )
-    }
-
-    if (showCreateDialog) {
-        ReminderEditorDialog(
-            existing = null,
-            onDismiss = { showCreateDialog = false },
-            onSave = { title, note, hour, minute ->
-                viewModel.saveReminder(null, title, note, hour, minute)
-                showCreateDialog = false
-            }
-        )
     }
 }
 

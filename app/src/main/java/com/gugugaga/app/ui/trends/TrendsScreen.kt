@@ -36,12 +36,24 @@ fun TrendsScreen(
     viewModel: TrendsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val strings = LocalStrings.current
-    val dataColors = LocalDataColors.current
 
     LaunchedEffect(Unit) {
         viewModel.onScreenVisible()
     }
+
+    TrendsScreenContent(
+        uiState = uiState,
+        onSelectRange = viewModel::selectRange
+    )
+}
+
+@Composable
+internal fun TrendsScreenContent(
+    uiState: TrendsUiState,
+    onSelectRange: (TrendRange) -> Unit = {}
+) {
+    val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -58,7 +70,7 @@ fun TrendsScreen(
                 options = TrendRange.entries,
                 selected = uiState.selectedRange,
                 labelProvider = { it.label(strings.language) },
-                onSelect = viewModel::selectRange
+                onSelect = onSelectRange
             )
         }
 
