@@ -1,4 +1,4 @@
-# VitalPulse – Android Health & Wellness Tracker
+# Gugugaga – Android Calorie, Weight Control & Wellness Tracker
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-1C6B57?logo=jetpackcompose&logoColor=white)
@@ -6,81 +6,37 @@
 ![Min SDK](https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-3DDC84?logo=android&logoColor=white)
 ![Target SDK](https://img.shields.io/badge/Target%20SDK-35-3DDC84?logo=android&logoColor=white)
 
-**VitalPulse** is a minimal, editorial-style Android Health & Wellness application built 100% with **Kotlin** and **Jetpack Compose**. Designed with a restrained, distraction-free color system (warm neutral surfaces + single Sage Forest accent), it combines real hardware step tracking, overnight sleep session tracking, custom Compose Canvas visualizations, and a bilingual Vietnamese healthy nutrition REST API.
-
-> **[Download Demo APK (v2.0.0)](https://github.com/Novem07/VitalPulse-Android/releases/tag/v2.0.0)** — Install directly on Android 8.0+ (Vietnamese default with instant English switch; 7-day sample history seeded on first launch).
-
----
-
-## Screenshots
-
-| Today Dashboard (Light) | Health Trends (Canvas Charts) | Vietnamese Healthy Meals (REST API) |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/01_today_light.png" width="250" alt="Today Dashboard Light" /> | <img src="docs/screenshots/02_trends_light.png" width="250" alt="Health Trends Charts" /> | <img src="docs/screenshots/03_nutrition_light.png" width="250" alt="Vietnamese Healthy Meals" /> |
-
-| Dish Details & Macros | Profile, Language & Theme | Today Dashboard (Dark Mode) |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/04_meal_detail_light.png" width="250" alt="Meal Details and Macros" /> | <img src="docs/screenshots/05_profile_light.png" width="250" alt="Profile and Settings" /> | <img src="docs/screenshots/06_today_dark.png" width="250" alt="Today Dashboard Dark" /> |
+**Gugugaga** is a minimal, editorial-style Android Calorie, Weight Control & Wellness application built 100% with **Kotlin** and **Jetpack Compose**. Designed with a restrained, distraction-free color system (warm neutral surfaces + Sage Forest accent), it helps you **lose, maintain, or gain weight** through BMR/TDEE-driven calorie & macro tracking, smart goal-adapted notifications, real hardware step counting, overnight sleep tracking, custom Compose Canvas charts, and a bilingual Vietnamese healthy nutrition REST API.
 
 ---
 
 ## Key Features
 
-### 1. Daily Health Overview & Live Sensors (`Today` / `Hôm nay`)
-- **Daily Readiness Score (0–100)**: Pure domain UseCase weighting hydration (30%), sleep (30%), resting heart rate (20%), and steps (20%), paired with a clean 4-bar breakdown and contextual daily guidance.
-- **Real Hardware Step Counter**: Integrates Android's ultra low-power `Sensor.TYPE_STEP_COUNTER` (with `TYPE_STEP_DETECTOR` fallback) wrapped in a cold Kotlin `callbackFlow`, complete with Android 10+ `ACTIVITY_RECOGNITION` runtime permission flow and daily DataStore baseline persistence (handles mid-day reboots & manual fallback).
-- **Overnight Sleep Tracker**: Tap **Bắt đầu ngủ / Start Sleep** at bedtime (persists start timestamp in DataStore so it survives app restarts overnight), view live ticking elapsed sleep time, and tap **Đã thức dậy / I'm Awake** to compute and record exact sleep hours to Room — plus a **Manual Entry** option if forgotten.
-- **Hydration & Vital Journal**: Animated Compose Canvas hydration ring with quick `+250 ml` / `+500 ml` logging, validated bottom-sheet entry for vitals, and grouped daily journal with delete + `Undo` Snackbar.
+### 1. Flexible Weight Control & Calorie Tracking (`Hôm nay` / `Today`)
+- **Lose, Maintain, or Gain Weight**: Instant segmented switch between **Giảm cân (Lose)**, **Giữ cân (Maintain)**, and **Tăng cân (Gain)** backed by the **Mifflin-St Jeor BMR & TDEE** calculator, customizable weekly pace (`0.25` / `0.5` / `0.75 kg/week`), target weight ETA, or optional manual calorie override.
+- **Calories In, Burned & Net Ring**: Animated custom Compose Canvas ring tracking Food In, Exercise Burned, Net Calories, remaining/over budget, and live **Protein / Carbs / Fat** macro progress bars.
+- **Fast Logging**: Log meals by slot (**Sáng / Trưa / Tối / Phụ**) with quick calorie presets & optional macros, log workouts (`EXERCISE`), or log morning weigh-ins (`WEIGHT`) that auto-sync with your live BMI and TDEE.
+- **Readiness, Hydration, Sleep & Live Steps**: Daily 0–100 Readiness Score, quick `+250 ml` / `+500 ml` hydration ring, overnight sleep timer, and `Sensor.TYPE_STEP_COUNTER` live step tracking.
 
-### 2. Health Trends & Custom Canvas Charts (`Trends` / `Xu hướng`)
-- **Segmented Period Selector (`7D` / `14D` / `30D`)**: Driven reactively by `StateFlow` + `flatMapLatest`.
-- **Custom Compose Canvas Visualizations**: Smooth cubic Bezier heart rate curve and daily hydration bar chart with dashed goal line, optimized by hoisting `Stroke`, `PathEffect`, and date formatting out of draw loops.
-- **KPI Metrics**: Average BPM, Average Hydration, Average Sleep, and active Hydration Streak.
+### 2. Smart Goal-Adapted Reminders (`Lời nhắc & Thông báo` / `Reminders`)
+- **Daily Local Notifications (`AlarmManager` + `BootReceiver`)**: Pre-configured schedule for **Morning Weigh-In (07:00)**, **Breakfast (07:30)**, **Hydration (10:00)**, **Lunch (12:00)**, **Afternoon Snack (15:30)**, **Dinner (18:30)**, and **Evening Calorie Review (20:30)**.
+- **Goal-Tailored Coaching Copy**: Notification text adapts automatically to your active goal (e.g., reminding you to hit your surplus snack for **Weight Gain**, or keeping dinner light to protect your deficit for **Weight Loss**).
+- **Full Customization & Test Alert**: Edit reminder times & custom notes, create or delete your own custom reminders, handle Android 13+ `POST_NOTIFICATIONS` permission smoothly, and trigger an instant **Test Notification**.
 
-### 3. Vietnamese Healthy Nutrition (`Nutrition` / `Thực đơn`)
-- **RESTful API + Offline Resilience**: Fetches curated healthy Vietnamese dishes (Phở gà ta ít béo, Gỏi cuốn tôm thịt, Cơm gạo lứt ức gà, Canh chua cá lóc, Bún chả cá thác lác, Cháo cá hồi bí đỏ, etc.) via **Retrofit + OkHttp + Kotlinx Serialization** with bundled offline fallback and **Room** bookmarks.
-- **Vietnamese Diacritic-Insensitive Debounced Search**: Typing `"pho ga"` or `"canh chua"` matches accented Vietnamese names seamlessly via Unicode `Normalizer` + `Flow.debounce(250ms)`.
-- **Complete Nutrition Detail**: Hero photo via Coil 3, full macro breakdown (Calories, Protein, Carbs, Fat), localized ingredients & preparation steps, offline bookmarking, and one-tap logging into Today's journal.
+### 3. Calorie, Weight & Health Trends (`Xu hướng` / `Trends`)
+- **Segmented Period Selector (`7D` / `14D` / `30D`)** driven reactively by `StateFlow` + `flatMapLatest`.
+- **Custom Compose Canvas Charts**:
+  - **Daily Net Calorie Bar Chart** with dashed daily target line and goal-aware bar coloring.
+  - **Weight Progress Bezier Curve** with dashed target weight line.
+  - **Resting Heart Rate Curve** & **Daily Hydration Bar Chart**.
 
-### 4. Instant Localization, Adaptive Theme & Production Readiness (`Profile` / `Hồ sơ`)
-- **Vietnamese Default + Instant English Toggle**: Powered by `@Immutable` `AppStrings` via `CompositionLocalProvider` — switches the entire UI, charts, dates, and insights instantaneously without Activity recreation.
-- **System-Synced Light & Dark Mode**: Defaults to Android System theme (`ThemeMode.SYSTEM`) with manual Light/Dark override and automatic status/navigation bar contrast syncing via `WindowCompat`.
-- **Live BMI Gauge & Goals**: Editable personal targets persisted in Jetpack DataStore Preferences.
-- **Firebase-Ready Analytics Abstraction**: `AnalyticsTracker` interface with an in-app debug event inspector, decoupled via Hilt DI.
+### 4. Vietnamese Healthy Nutrition (`Thực đơn` / `Nutrition`)
+- **RESTful API + Offline Fallback**: Fetches curated healthy Vietnamese dishes via **Retrofit + OkHttp + Kotlinx Serialization** (`https://raw.githubusercontent.com/Novem07/gugugaga/main/api/vietnamese_meals.json`) with bundled offline JSON and Room bookmarks.
+- **Goal-Fit Highlights & 1-Tap Calorie Logging**: Highlights dishes aligned with your weight goal, supports 1-tap quick logging on cards, and offers **Meal Slot + Serving Multiplier (`0.5x`–`2x`)** inside Meal Detail to log scaled calories & macros directly into Today.
 
----
-
-## Architecture & Performance
-
-VitalPulse follows **MVVM + Clean Architecture** with **Unidirectional Data Flow (UDF)**:
-
-```text
-┌────────────────────────────────────────────────────────────────┐
-│                          UI Layer                              │
-│  Jetpack Compose (@Immutable States) · Canvas · Type-Safe Nav  │
-│         ▲ StateFlow<UiState>            │ User Intents         │
-│         │                               ▼                      │
-│     ViewModels (Hilt + viewModelScope + Flow operators)        │
-└──────────────────────────┬─────────────────────────────────────┘
-                           │
-┌──────────────────────────▼─────────────────────────────────────┐
-│                        Domain Layer                            │
-│  Pure Kotlin Models · Repository Interfaces · UseCases         │
-│  (CalculateWellnessScoreUseCase, GenerateHealthInsightUseCase) │
-└──────────────────────────┬─────────────────────────────────────┘
-                           │
-┌──────────────────────────▼─────────────────────────────────────┐
-│                         Data Layer                             │
-│  Room Database   Retrofit + OkHttp   DataStore   Step Sensor   │
-│ (Logs, Bookmarks) (VN Meals API)    (Goals/Sleep) (callbackFlow)│
-└────────────────────────────────────────────────────────────────┘
-```
-
-### Compose Performance Practices Applied
-- `@Immutable` annotations on UI state & domain display models for Compose compiler skippability.
-- `remember` for `Stroke`, `PathEffect`, and chart ranges outside `Canvas` draw scopes.
-- Stable `key`s across all `LazyColumn` and `LazyRow` items.
-- Lifecycle-aware state collection via `collectAsStateWithLifecycle()` and `SharingStarted.WhileSubscribed(5_000)`.
+### 5. Profile, Instant Bilingual Switch & Adaptive Theme (`Hồ sơ` / `Profile`)
+- **Vietnamese Default + Instant English Toggle** via `@Immutable` `AppStrings` & `CompositionLocalProvider`.
+- **System-Synced Light & Dark Mode** (`ThemeMode.SYSTEM` / `LIGHT` / `DARK`).
 
 ---
 
@@ -93,10 +49,9 @@ VitalPulse follows **MVVM + Clean Architecture** with **Unidirectional Data Flow
 | **Navigation** | Navigation Compose 2.8 (Type-Safe `@Serializable` Routes) |
 | **DI** | Dagger Hilt (KSP) |
 | **Persistence** | Room Database 2.7 (KSP), Jetpack DataStore Preferences |
-| **Hardware** | Android `SensorManager` (`TYPE_STEP_COUNTER` / `TYPE_STEP_DETECTOR`), `ACTIVITY_RECOGNITION` |
-| **Networking** | Retrofit 2.11, OkHttp 4.12, Kotlinx Serialization |
-| **Images** | Coil 3 (`coil-compose`, `coil-network-okhttp`) |
-| **Testing** | JUnit 4, `kotlinx-coroutines-test`, Turbine, MockK (**13/13 unit tests passing**) |
+| **Notifications & Hardware** | `AlarmManager`, `NotificationCompat`, `BootReceiver`, `SensorManager` (`TYPE_STEP_COUNTER`) |
+| **Networking** | Retrofit 2.11, OkHttp 4.12, Kotlinx Serialization, Coil 3 |
+| **Testing** | JUnit 4, `kotlinx-coroutines-test`, Turbine, MockK |
 
 ---
 

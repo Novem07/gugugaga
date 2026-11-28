@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VitalPulse"
+rootProject.name = "Gugugaga"
 include(":app")
