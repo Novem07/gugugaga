@@ -22,7 +22,10 @@ data class VitalDataColors(
     val water: Color,
     val sleep: Color,
     val steps: Color,
-    val positive: Color
+    val positive: Color,
+    val gold: Color,
+    val glassBorder: Color,
+    val isDark: Boolean
 )
 
 private val LightDataColors = VitalDataColors(
@@ -30,7 +33,10 @@ private val LightDataColors = VitalDataColors(
     water = DataWaterLight,
     sleep = DataSleepLight,
     steps = DataStepsLight,
-    positive = DataPositiveLight
+    positive = DataPositiveLight,
+    gold = AmberAccentLight,
+    glassBorder = GlassBorderLight,
+    isDark = false
 )
 
 private val DarkDataColors = VitalDataColors(
@@ -38,20 +44,23 @@ private val DarkDataColors = VitalDataColors(
     water = DataWaterDark,
     sleep = DataSleepDark,
     steps = DataStepsDark,
-    positive = DataPositiveDark
+    positive = DataPositiveDark,
+    gold = AmberAccentDark,
+    glassBorder = GlassBorderDark,
+    isDark = true
 )
 
 val LocalDataColors = staticCompositionLocalOf { LightDataColors }
 
 private val LightColorScheme = lightColorScheme(
-    primary = SagePrimaryLight,
+    primary = EmeraldPrimaryLight,
     onPrimary = Color.White,
-    primaryContainer = SageTintLight,
-    onPrimaryContainer = Color(0xFF0E3B2F),
-    secondary = SagePrimaryLight,
+    primaryContainer = EmeraldTintLight,
+    onPrimaryContainer = Color(0xFF0A4D34),
+    secondary = AmberAccentLight,
     onSecondary = Color.White,
-    secondaryContainer = SageTintLight,
-    onSecondaryContainer = Color(0xFF0E3B2F),
+    secondaryContainer = Color(0xFFFFF2DD),
+    onSecondaryContainer = Color(0xFF5C3400),
     tertiary = DataSleepLight,
     onTertiary = Color.White,
     background = BackgroundLight,
@@ -65,16 +74,16 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = SagePrimaryDark,
-    onPrimary = Color(0xFF0A241D),
-    primaryContainer = SageTintDark,
-    onPrimaryContainer = Color(0xFFBFE9DC),
-    secondary = SagePrimaryDark,
-    onSecondary = Color(0xFF0A241D),
-    secondaryContainer = SageTintDark,
-    onSecondaryContainer = Color(0xFFBFE9DC),
+    primary = EmeraldPrimaryDark,
+    onPrimary = Color(0xFF04210F),
+    primaryContainer = EmeraldTintDark,
+    onPrimaryContainer = Color(0xFFA7F3C5),
+    secondary = AmberAccentDark,
+    onSecondary = Color(0xFF2B1700),
+    secondaryContainer = Color(0xFF33240D),
+    onSecondaryContainer = Color(0xFFFFDDA8),
     tertiary = DataSleepDark,
-    onTertiary = Color(0xFF14182B),
+    onTertiary = Color.White,
     background = BackgroundDark,
     onBackground = InkPrimaryDark,
     surface = SurfaceDark,

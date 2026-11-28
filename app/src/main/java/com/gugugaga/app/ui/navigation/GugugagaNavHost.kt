@@ -65,9 +65,12 @@ fun GugugagaNavHost() {
         bottomBar = {
             if (showBottomBar) {
                 Column {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
                     NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                         tonalElevation = 0.dp
                     ) {
                         bottomTabs.forEach { tab ->

@@ -4,22 +4,15 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -43,7 +36,6 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -62,14 +54,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gugugaga.app.R
+import com.gugugaga.app.domain.model.AppLanguage
 import com.gugugaga.app.domain.model.HealthReminder
 import com.gugugaga.app.domain.model.ReminderType
+import com.gugugaga.app.domain.model.WeightGoal
+import com.gugugaga.app.ui.components.AppleIconBadge
+import com.gugugaga.app.ui.components.AppleTintedPillButton
+import com.gugugaga.app.ui.components.CompanionHeroBanner
 import com.gugugaga.app.ui.components.EditorialCard
 import com.gugugaga.app.ui.theme.LocalDataColors
 import com.gugugaga.app.ui.theme.LocalStrings
@@ -81,7 +78,6 @@ fun RemindersScreen(
     viewModel: RemindersViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val strings = LocalStrings.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     var editingReminder by remember { mutableStateOf<HealthReminder?>(null) }
@@ -161,6 +157,7 @@ internal fun RemindersScreenContent(
     onDeleteReminder: (HealthReminder) -> Unit = {}
 ) {
     val strings = LocalStrings.current
+    val isVi = strings.language == AppLanguage.VI
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -190,8 +187,8 @@ internal fun RemindersScreenContent(
                 onClick = onAddReminder,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(16.dp),
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp)
+                shape = CircleShape,
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = strings.addReminderBtn)
             }
@@ -201,7 +198,7 @@ internal fun RemindersScreenContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 92.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (!uiState.hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -217,10 +214,9 @@ internal fun RemindersScreenContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsOff,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
+                            AppleIconBadge(
+                                icon = Icons.Rounded.NotificationsOff,
+                                tint = LocalDataColors.current.heart
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
@@ -233,46 +229,37 @@ internal fun RemindersScreenContent(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Button(
+                            AppleTintedPillButton(
+                                text = strings.enableNotificationsBtn,
                                 onClick = onRequestNotificationPermission,
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(strings.enableNotificationsBtn)
-                            }
+                                filled = true
+                            )
                         }
                     }
                 }
             }
 
-            item(key = "goal_banner") {
-                EditorialCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = strings.remindersGoalHint(strings.weightGoalLabel(uiState.weightGoal)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        OutlinedButton(
+            item(key = "cc_goal_banner") {
+                CompanionHeroBanner(
+                    drawableRes = R.drawable.cc_focused,
+                    badgeText = if (isVi) "C.C. · Khế ước đúng giờ" else "C.C. · Smart Schedule",
+                    title = if (isVi) {
+                        "Mục tiêu: ${strings.weightGoalLabel(uiState.weightGoal)}"
+                    } else {
+                        "Goal: ${strings.weightGoalLabel(uiState.weightGoal)}"
+                    },
+                    subtitle = strings.remindersGoalHint(strings.weightGoalLabel(uiState.weightGoal)),
+                    bannerHeight = 148.dp,
+                    action = {
+                        AppleTintedPillButton(
+                            text = strings.testNotificationBtn,
+                            icon = Icons.Rounded.NotificationsActive,
                             onClick = onSendTestNotification,
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(strings.testNotificationBtn)
-                        }
+                            tint = MaterialTheme.colorScheme.primary,
+                            filled = true
+                        )
                     }
-                }
+                )
             }
 
             items(items = uiState.reminders, key = { it.id }) { reminder ->
@@ -293,7 +280,7 @@ internal fun RemindersScreenContent(
 @Composable
 private fun ReminderCard(
     reminder: HealthReminder,
-    goal: com.gugugaga.app.domain.model.WeightGoal,
+    goal: WeightGoal,
     onToggle: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onDelete: (() -> Unit)?
@@ -320,20 +307,13 @@ private fun ReminderCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(tint.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
+            AppleIconBadge(
+                icon = icon,
+                tint = tint,
+                size = 38.dp,
+                iconSize = 20.dp,
+                cornerRadius = 11.dp
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -344,14 +324,15 @@ private fun ReminderCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        shape = RoundedCornerShape(999.dp),
+                        color = tint.copy(alpha = 0.13f)
                     ) {
                         Text(
                             text = reminder.formattedTime,
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            fontWeight = FontWeight.Bold,
+                            color = tint,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 2.dp)
                         )
                     }
                     Text(
@@ -408,6 +389,7 @@ private fun ReminderEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
         title = {
             Text(
                 text = if (existing == null) strings.newReminderTitle else strings.editReminderTitle,
@@ -422,7 +404,7 @@ private fun ReminderEditorDialog(
                         onValueChange = { titleText = it },
                         label = { Text(strings.reminderNameLabel) },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
@@ -444,7 +426,7 @@ private fun ReminderEditorDialog(
                         },
                         label = { Text(strings.reminderHourLabel) },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f)
                     )
@@ -455,7 +437,7 @@ private fun ReminderEditorDialog(
                         },
                         label = { Text(strings.reminderMinuteLabel) },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f)
                     )
@@ -466,7 +448,7 @@ private fun ReminderEditorDialog(
                     onValueChange = { noteText = it },
                     label = { Text(strings.reminderNoteLabel) },
                     maxLines = 2,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -478,7 +460,7 @@ private fun ReminderEditorDialog(
                     val m = (minuteText.toIntOrNull() ?: 0).coerceIn(0, 59)
                     onSave(titleText, noteText, h, m)
                 },
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(999.dp)
             ) {
                 Text(strings.saveBtn)
             }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -44,16 +44,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gugugaga.app.R
 import com.gugugaga.app.core.common.DateUtils
 import com.gugugaga.app.domain.model.ActivityLevel
 import com.gugugaga.app.domain.model.AppLanguage
+import com.gugugaga.app.domain.model.CaloriePlan
 import com.gugugaga.app.domain.model.Gender
 import com.gugugaga.app.domain.model.ThemeMode
 import com.gugugaga.app.domain.model.UserProfile
 import com.gugugaga.app.domain.model.WeightGoal
+import com.gugugaga.app.ui.components.AppleIconBadge
 import com.gugugaga.app.ui.components.BmiGaugeBar
+import com.gugugaga.app.ui.components.CompanionAvatar
 import com.gugugaga.app.ui.components.EditorialCard
 import com.gugugaga.app.ui.components.SegmentedOptionRow
+import com.gugugaga.app.ui.theme.LocalDataColors
 import com.gugugaga.app.ui.theme.LocalStrings
 
 @Composable
@@ -88,7 +93,7 @@ fun ProfileScreen(
 @Composable
 internal fun ProfileScreenContent(
     uiState: ProfileUiState,
-    previewCaloriePlan: (UserProfile) -> com.gugugaga.app.domain.model.CaloriePlan,
+    previewCaloriePlan: (UserProfile) -> CaloriePlan,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onOpenReminders: () -> Unit = {},
     onUpdateLanguage: (AppLanguage) -> Unit = {},
@@ -96,6 +101,8 @@ internal fun ProfileScreenContent(
     onSaveProfile: (UserProfile) -> Unit = {}
 ) {
     val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
+    val isVi = strings.language == AppLanguage.VI
 
     var name by remember(uiState.profile.displayName) { mutableStateOf(uiState.profile.displayName) }
     var waterGoal by remember(uiState.profile.waterGoalMl) { mutableStateOf(uiState.profile.waterGoalMl.toString()) }
@@ -163,6 +170,51 @@ internal fun ProfileScreenContent(
                 )
             }
 
+            item(key = "apple_account_hero") {
+                EditorialCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        CompanionAvatar(
+                            drawableRes = R.drawable.cc_portrait,
+                            contentDescription = "C.C.",
+                            size = 64.dp
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Text(
+                                text = previewProfile.displayName.ifBlank { "Gugugaga" },
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "${strings.weightGoalLabel(previewProfile.weightGoal)} · ${strings.weightSummaryFormat(previewProfile.weightKg, previewProfile.targetWeightKg)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = dataColors.positive.copy(alpha = 0.13f)
+                            ) {
+                                Text(
+                                    text = if (isVi) "Nhân vật: C.C. (Code Geass)" else "Companion: C.C. (Code Geass)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = dataColors.positive,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             item(key = "reminders_shortcut") {
                 EditorialCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -175,11 +227,12 @@ internal fun ProfileScreenContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.NotificationsActive,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
+                        AppleIconBadge(
+                            icon = Icons.Rounded.NotificationsActive,
+                            tint = dataColors.heart,
+                            size = 34.dp,
+                            iconSize = 18.dp,
+                            cornerRadius = 10.dp
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -210,11 +263,22 @@ internal fun ProfileScreenContent(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = strings.weightControlSection,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            AppleIconBadge(
+                                icon = Icons.Rounded.LocalFireDepartment,
+                                tint = dataColors.steps,
+                                size = 30.dp,
+                                iconSize = 16.dp
+                            )
+                            Text(
+                                text = strings.weightControlSection,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
 
                         SegmentedOptionRow(
                             options = WeightGoal.entries,
@@ -225,11 +289,11 @@ internal fun ProfileScreenContent(
 
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Column(
-                                modifier = Modifier.padding(12.dp),
+                                modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Row(
@@ -285,7 +349,7 @@ internal fun ProfileScreenContent(
                                 onValueChange = { ageText = it },
                                 label = { Text(strings.ageLabel) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.7f)
                             )
@@ -311,7 +375,7 @@ internal fun ProfileScreenContent(
                                 onValueChange = { targetWeightKg = it },
                                 label = { Text(strings.targetWeightLabel) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -337,7 +401,7 @@ internal fun ProfileScreenContent(
                             label = { Text(strings.customCalorieLabel) },
                             placeholder = { Text(strings.customCalorieHint(previewPlan.dailyCalorieGoal)) },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -366,7 +430,7 @@ internal fun ProfileScreenContent(
                             )
                         }
 
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
@@ -402,7 +466,7 @@ internal fun ProfileScreenContent(
                             onValueChange = { name = it },
                             label = { Text(strings.displayNameLabel) },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -415,7 +479,7 @@ internal fun ProfileScreenContent(
                                 onValueChange = { heightCm = it },
                                 label = { Text(strings.heightLabel) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
@@ -424,7 +488,7 @@ internal fun ProfileScreenContent(
                                 onValueChange = { weightKg = it },
                                 label = { Text(strings.weightLabel) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
@@ -469,7 +533,7 @@ internal fun ProfileScreenContent(
                             onValueChange = { waterGoal = it },
                             label = { Text(strings.waterGoalLabel) },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -483,7 +547,7 @@ internal fun ProfileScreenContent(
                                 onValueChange = { sleepGoal = it },
                                 label = { Text(strings.sleepGoalLabel) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
@@ -492,7 +556,7 @@ internal fun ProfileScreenContent(
                                 onValueChange = { stepsGoal = it },
                                 label = { Text(strings.stepsGoalLabel) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f)
                             )
@@ -504,10 +568,10 @@ internal fun ProfileScreenContent(
                             onClick = { onSaveProfile(previewProfile) },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp)
+                                .height(50.dp),
+                            shape = RoundedCornerShape(999.dp)
                         ) {
-                            Text(strings.saveChanges)
+                            Text(strings.saveChanges, style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }
@@ -549,7 +613,7 @@ internal fun ProfileScreenContent(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 uiState.recentAnalyticsEvents.take(10).forEach { event ->
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                                     Text(
                                         text = "${DateUtils.formatTime(event.timestampMillis)} · ${event.name}",
                                         style = MaterialTheme.typography.labelLarge
@@ -582,7 +646,7 @@ private fun CalorieMetricItem(label: String, value: String, highlight: Boolean =
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
     }

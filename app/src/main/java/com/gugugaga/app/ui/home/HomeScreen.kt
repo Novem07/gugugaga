@@ -37,8 +37,6 @@ import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -46,7 +44,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -71,14 +68,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gugugaga.app.R
 import com.gugugaga.app.core.common.DateUtils
+import com.gugugaga.app.domain.model.AppLanguage
 import com.gugugaga.app.domain.model.CalorieDayProgress
 import com.gugugaga.app.domain.model.HealthInsight
 import com.gugugaga.app.domain.model.VitalLog
 import com.gugugaga.app.domain.model.VitalType
 import com.gugugaga.app.domain.model.WeightGoal
 import com.gugugaga.app.domain.model.WellnessScore
+import com.gugugaga.app.ui.components.AppleIconBadge
+import com.gugugaga.app.ui.components.AppleTintedPillButton
 import com.gugugaga.app.ui.components.CalorieProgressRing
+import com.gugugaga.app.ui.components.CompanionAvatar
+import com.gugugaga.app.ui.components.CompanionHeroBanner
 import com.gugugaga.app.ui.components.EditorialCard
 import com.gugugaga.app.ui.components.EmptyStateCard
 import com.gugugaga.app.ui.components.HydrationProgressRing
@@ -189,8 +192,8 @@ internal fun HomeScreenContent(
                 onClick = { onOpenLogSheet(VitalType.MEAL) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(16.dp),
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp)
+                shape = CircleShape,
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = strings.logVitalTitle)
             }
@@ -200,11 +203,11 @@ internal fun HomeScreenContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 92.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item(key = "header") {
-                EditorialHeader(
+                AppleHomeHeader(
                     userName = uiState.profile.displayName,
                     dateLabel = uiState.todayDateLabel,
                     activeRemindersCount = uiState.activeRemindersCount,
@@ -225,10 +228,12 @@ internal fun HomeScreenContent(
                 )
             }
 
-            item(key = "readiness") {
-                ReadinessSummaryCard(
+            item(key = "cc_companion_readiness") {
+                CompanionCoachAndReadinessCard(
                     score = uiState.wellnessScore,
-                    insight = uiState.insight
+                    insight = uiState.insight,
+                    weightGoal = uiState.profile.weightGoal,
+                    remainingKcal = uiState.calorieProgress.remainingKcal
                 )
             }
 
@@ -276,7 +281,8 @@ internal fun HomeScreenContent(
                             in 55..85 -> strings.heartRateRestingNormal
                             else -> strings.heartRateCheckTrend
                         },
-                        dotColor = LocalDataColors.current.heart,
+                        icon = Icons.Rounded.Favorite,
+                        accent = LocalDataColors.current.heart,
                         onClick = { onOpenLogSheet(VitalType.HEART_RATE) },
                         modifier = Modifier.weight(1f)
                     )
@@ -285,7 +291,8 @@ internal fun HomeScreenContent(
                         title = strings.bmiTitle,
                         value = if (uiState.profile.bmi > 0) "${uiState.profile.bmi}" else "—",
                         subtitle = "${strings.bmiLabel(uiState.profile.bmiCategory)} · ${"%.1f".format(uiState.profile.weightKg)} kg",
-                        dotColor = LocalDataColors.current.positive,
+                        icon = Icons.Rounded.MonitorWeight,
+                        accent = LocalDataColors.current.positive,
                         onClick = { onOpenLogSheet(VitalType.WEIGHT) },
                         modifier = Modifier.weight(1f)
                     )
@@ -296,7 +303,7 @@ internal fun HomeScreenContent(
                 Text(
                     text = strings.recentLogs,
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+                    modifier = Modifier.padding(top = 4.dp, start = 4.dp)
                 )
             }
 
@@ -314,7 +321,8 @@ internal fun HomeScreenContent(
                         uiState.todayLogs.forEachIndexed { idx, log ->
                             if (idx > 0) {
                                 HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(start = 60.dp, end = 16.dp),
+                                    thickness = 0.5.dp,
                                     color = MaterialTheme.colorScheme.outlineVariant
                                 )
                             }
@@ -331,13 +339,14 @@ internal fun HomeScreenContent(
 }
 
 @Composable
-private fun EditorialHeader(
+private fun AppleHomeHeader(
     userName: String,
     dateLabel: String,
     activeRemindersCount: Int,
     onOpenReminders: () -> Unit
 ) {
     val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
     val greeting = when (DateUtils.currentHourOfDay()) {
         in 5..11 -> strings.greetingMorning
         in 12..17 -> strings.greetingAfternoon
@@ -353,8 +362,8 @@ private fun EditorialHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = dateLabel,
-                style = MaterialTheme.typography.labelLarge,
+                text = dateLabel.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -364,32 +373,43 @@ private fun EditorialHeader(
             )
         }
 
-        Surface(
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onOpenReminders),
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            Surface(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .clickable(onClick = onOpenReminders),
+                shape = RoundedCornerShape(999.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.75.dp, dataColors.glassBorder)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.NotificationsActive,
-                    contentDescription = strings.remindersTitle,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = "$activeRemindersCount",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsActive,
+                        contentDescription = strings.remindersTitle,
+                        tint = dataColors.heart,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "$activeRemindersCount",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
+
+            CompanionAvatar(
+                drawableRes = R.drawable.cc_portrait,
+                contentDescription = "C.C.",
+                size = 42.dp
+            )
         }
     }
 }
@@ -428,27 +448,32 @@ private fun CalorieTrackerCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LocalFireDepartment,
-                        contentDescription = null,
+                    AppleIconBadge(
+                        icon = Icons.Rounded.LocalFireDepartment,
                         tint = dataColors.steps,
-                        modifier = Modifier.size(19.dp)
+                        size = 30.dp,
+                        iconSize = 17.dp
                     )
                     Text(
                         text = strings.caloriesTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
 
-                Text(
-                    text = strings.weightSummaryFormat(currentWeightKg, targetWeightKg),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = dataColors.positive.copy(alpha = 0.13f)
+                ) {
+                    Text(
+                        text = strings.weightSummaryFormat(currentWeightKg, targetWeightKg),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = dataColors.positive,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             SegmentedOptionRow(
@@ -468,19 +493,19 @@ private fun CalorieTrackerCard(
                     goalKcal = progress.plan.dailyCalorieGoal,
                     status = progress.status,
                     weightGoal = weightGoal,
-                    size = 112.dp
+                    size = 118.dp
                 )
 
-                Spacer(modifier = Modifier.width(14.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text(
                         text = statusText,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
@@ -493,7 +518,7 @@ private fun CalorieTrackerCard(
                         CalorieMiniStat(strings.caloriesNetLabel, "${progress.netKcal}", MaterialTheme.colorScheme.onSurface)
                     }
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(1.dp))
 
                     MacroProgressLine(
                         label = strings.proteinLabel,
@@ -520,35 +545,133 @@ private fun CalorieTrackerCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                AppleTintedPillButton(
+                    text = strings.logMealShort,
                     onClick = onLogMeal,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Text(strings.logMealShort, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                }
-                OutlinedButton(
+                    tint = MaterialTheme.colorScheme.primary,
+                    filled = true,
+                    modifier = Modifier.weight(1f)
+                )
+                AppleTintedPillButton(
+                    text = strings.logExerciseShort,
                     onClick = onLogExercise,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Text(strings.logExerciseShort, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                }
-                OutlinedButton(
+                    tint = dataColors.steps,
+                    modifier = Modifier.weight(1f)
+                )
+                AppleTintedPillButton(
+                    text = strings.logWeightShort,
                     onClick = onLogWeight,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Text(strings.logWeightShort, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                }
+                    tint = dataColors.sleep,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
+}
+
+@Composable
+private fun CompanionCoachAndReadinessCard(
+    score: WellnessScore,
+    insight: HealthInsight,
+    weightGoal: WeightGoal,
+    remainingKcal: Int
+) {
+    val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
+    val isVi = strings.language == AppLanguage.VI
+    val levelColor = wellnessLevelColor(score.level)
+
+    val ccBadge = if (isVi) "C.C. · Đồng hành Gugugaga" else "C.C. · Gugugaga Companion"
+    val ccQuote = if (insight.message.isNotBlank()) {
+        val tail = when (weightGoal) {
+            WeightGoal.LOSE -> if (isVi) {
+                " Giữ nhịp tốt nhé — cuối tuần tự thưởng một lát pizza sau."
+            } else {
+                " Stay steady — you can earn a weekend slice of pizza later."
+            }
+            WeightGoal.GAIN -> if (isVi) {
+                " Đừng quên bữa phụ để đạt đủ năng lượng tăng cân đấy."
+            } else {
+                " Don't skip your snack if you want healthy weight gain."
+            }
+            WeightGoal.MAINTAIN -> if (isVi) {
+                " Nhịp sống cân bằng như vậy là rất ổn."
+            } else {
+                " Keeping a calm, steady balance suits you."
+            }
+        }
+        "${insight.message}$tail"
+    } else {
+        if (isVi) "Còn $remainingKcal kcal cho hôm nay. Hãy chăm sóc bản thân thật tốt." else "$remainingKcal kcal left today."
+    }
+
+    CompanionHeroBanner(
+        drawableRes = R.drawable.cc_smile,
+        badgeText = ccBadge,
+        title = insight.title.ifBlank { strings.dailyOverview },
+        subtitle = ccQuote,
+        bannerHeight = 148.dp,
+        action = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                HorizontalDivider(
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = strings.dailyOverview,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                text = "${score.overall}",
+                                style = MaterialTheme.typography.displaySmall
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = strings.scoreOutOf100,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 5.dp)
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(levelColor)
+                            )
+                            Text(
+                                text = strings.wellnessLabel(score.level),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = levelColor
+                            )
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier.width(132.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        MiniScoreBar(strings.vitalShortChip(VitalType.WATER), score.hydrationScore, dataColors.water)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.SLEEP), score.sleepScore, dataColors.sleep)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.HEART_RATE), score.heartRateScore, dataColors.heart)
+                        MiniScoreBar(strings.vitalShortChip(VitalType.STEPS), score.activityScore, dataColors.steps)
+                    }
+                }
+            }
+        }
+    )
 }
 
 @Composable
@@ -562,7 +685,7 @@ private fun CalorieMiniStat(label: String, value: String, valueColor: Color) {
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = valueColor
         )
     }
@@ -571,7 +694,7 @@ private fun CalorieMiniStat(label: String, value: String, valueColor: Color) {
 @Composable
 private fun MacroProgressLine(label: String, current: Int, goal: Int, color: Color) {
     val ratio = if (goal > 0) (current.toFloat() / goal.toFloat()).coerceIn(0f, 1f) else 0f
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -591,101 +714,12 @@ private fun MacroProgressLine(label: String, current: Int, goal: Int, color: Col
             progress = { ratio },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp)),
+                .height(5.dp)
+                .clip(RoundedCornerShape(999.dp)),
             color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            trackColor = color.copy(alpha = 0.16f),
             strokeCap = StrokeCap.Round
         )
-    }
-}
-
-@Composable
-private fun ReadinessSummaryCard(
-    score: WellnessScore,
-    insight: HealthInsight
-) {
-    val strings = LocalStrings.current
-    val dataColors = LocalDataColors.current
-    val levelColor = wellnessLevelColor(score.level)
-
-    EditorialCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = strings.dailyOverview,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = "${score.overall}",
-                            style = MaterialTheme.typography.displaySmall
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = strings.scoreOutOf100,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 5.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(levelColor)
-                        )
-                        Text(
-                            text = strings.wellnessLabel(score.level),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = levelColor
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier.width(126.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MiniScoreBar(strings.vitalShortChip(VitalType.WATER), score.hydrationScore, dataColors.water)
-                    MiniScoreBar(strings.vitalShortChip(VitalType.SLEEP), score.sleepScore, dataColors.sleep)
-                    MiniScoreBar(strings.vitalShortChip(VitalType.HEART_RATE), score.heartRateScore, dataColors.heart)
-                    MiniScoreBar(strings.vitalShortChip(VitalType.STEPS), score.activityScore, dataColors.steps)
-                }
-            }
-
-            if (insight.message.isNotBlank()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = insight.title,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        text = insight.message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -711,10 +745,10 @@ private fun MiniScoreBar(label: String, score: Int, color: Color) {
             progress = { (score / 100f).coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp)),
+                .height(4.5.dp)
+                .clip(RoundedCornerShape(999.dp)),
             color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            trackColor = color.copy(alpha = 0.16f),
             strokeCap = StrokeCap.Round
         )
     }
@@ -727,6 +761,7 @@ private fun HydrationCard(
     onQuickAdd: (Int) -> Unit
 ) {
     val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
     val remaining = (goalMl - currentMl).coerceAtLeast(0)
 
     EditorialCard(modifier = Modifier.fillMaxWidth()) {
@@ -739,35 +774,39 @@ private fun HydrationCard(
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = strings.hydrationTitle,
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AppleIconBadge(
+                        icon = Icons.Rounded.WaterDrop,
+                        tint = dataColors.water,
+                        size = 30.dp,
+                        iconSize = 17.dp
+                    )
+                    Text(
+                        text = strings.hydrationTitle,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
                 Text(
                     text = if (remaining == 0) strings.waterGoalReached else strings.waterRemaining(remaining),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
+                    AppleTintedPillButton(
+                        text = "+250 ml",
                         onClick = { onQuickAdd(250) },
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text("+250 ml", style = MaterialTheme.typography.labelLarge)
-                    }
-                    OutlinedButton(
+                        tint = dataColors.water
+                    )
+                    AppleTintedPillButton(
+                        text = "+500 ml",
                         onClick = { onQuickAdd(500) },
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text("+500 ml", style = MaterialTheme.typography.labelLarge)
-                    }
+                        tint = dataColors.water
+                    )
                 }
             }
 
@@ -808,7 +847,7 @@ private fun SleepTrackerCard(
 
     EditorialCard(
         modifier = Modifier.fillMaxWidth(),
-        borderColor = if (isSleeping) sleepColor.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outlineVariant
+        borderColor = if (isSleeping) sleepColor.copy(alpha = 0.55f) else LocalDataColors.current.glassBorder
     ) {
         Column(
             modifier = Modifier
@@ -823,13 +862,13 @@ private fun SleepTrackerCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = if (isSleeping) Icons.Rounded.Bedtime else Icons.Rounded.WbSunny,
-                        contentDescription = null,
+                    AppleIconBadge(
+                        icon = if (isSleeping) Icons.Rounded.Bedtime else Icons.Rounded.WbSunny,
                         tint = sleepColor,
-                        modifier = Modifier.size(18.dp)
+                        size = 30.dp,
+                        iconSize = 17.dp
                     )
                     Text(
                         text = strings.sleepTitle,
@@ -859,7 +898,7 @@ private fun SleepTrackerCard(
                     Text(
                         text = DateUtils.formatElapsedDuration(elapsed, strings.language),
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
@@ -868,17 +907,13 @@ private fun SleepTrackerCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Button(
+                    AppleTintedPillButton(
+                        text = strings.sleepWakeUpBtn,
                         onClick = onWakeUp,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = sleepColor,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(strings.sleepWakeUpBtn)
-                    }
+                        tint = sleepColor,
+                        filled = true,
+                        modifier = Modifier.weight(1f)
+                    )
                     TextButton(onClick = onCancelSleep) {
                         Text(
                             text = strings.sleepCancelBtn,
@@ -891,27 +926,19 @@ private fun SleepTrackerCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Button(
+                    AppleTintedPillButton(
+                        text = strings.sleepStartBtn,
+                        icon = Icons.Rounded.Bedtime,
                         onClick = onStartSleep,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Bedtime,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(strings.sleepStartBtn)
-                    }
-
-                    OutlinedButton(
+                        tint = sleepColor,
+                        filled = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    AppleTintedPillButton(
+                        text = strings.sleepManualBtn,
                         onClick = onManualEntry,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Text(strings.sleepManualBtn)
-                    }
+                        tint = sleepColor
+                    )
                 }
             }
         }
@@ -948,13 +975,13 @@ private fun StepsLiveCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.DirectionsWalk,
-                        contentDescription = null,
+                    AppleIconBadge(
+                        icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
                         tint = dataColors.steps,
-                        modifier = Modifier.size(18.dp)
+                        size = 30.dp,
+                        iconSize = 17.dp
                     )
                     Text(
                         text = strings.stepsTitle,
@@ -963,21 +990,12 @@ private fun StepsLiveCard(
                 }
 
                 if (hasSensor && !isAuthorized && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    OutlinedButton(
+                    AppleTintedPillButton(
+                        text = strings.stepsEnableSensor,
+                        icon = Icons.Rounded.Sensors,
                         onClick = onRequestPermission,
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        modifier = Modifier.height(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Sensors,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(strings.stepsEnableSensor, style = MaterialTheme.typography.labelMedium)
-                    }
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -1009,7 +1027,7 @@ private fun StepsLiveCard(
                 Text(
                     text = "%,d".format(steps),
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = strings.stepsGoalFormat(goal),
@@ -1023,9 +1041,9 @@ private fun StepsLiveCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp)),
+                    .clip(RoundedCornerShape(999.dp)),
                 color = if (progress >= 1f) dataColors.positive else dataColors.steps,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                trackColor = dataColors.steps.copy(alpha = 0.16f),
                 strokeCap = StrokeCap.Round
             )
         }
@@ -1037,7 +1055,8 @@ private fun CompactVitalTile(
     title: String,
     value: String,
     subtitle: String,
-    dotColor: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: Color,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -1049,17 +1068,18 @@ private fun CompactVitalTile(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(dotColor)
+                AppleIconBadge(
+                    icon = icon,
+                    tint = accent,
+                    size = 26.dp,
+                    iconSize = 14.dp,
+                    cornerRadius = 7.dp
                 )
                 Text(
                     text = title,
@@ -1070,7 +1090,7 @@ private fun CompactVitalTile(
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = subtitle,
@@ -1122,20 +1142,13 @@ private fun VitalLogRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(tint.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(17.dp)
-            )
-        }
+        AppleIconBadge(
+            icon = icon,
+            tint = tint,
+            size = 34.dp,
+            iconSize = 18.dp,
+            cornerRadius = 10.dp
+        )
 
         Spacer(modifier = Modifier.width(12.dp))
 

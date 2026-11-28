@@ -1,8 +1,9 @@
 package com.gugugaga.app.ui.nutrition
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -42,6 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,13 +54,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.gugugaga.app.R
 import com.gugugaga.app.domain.model.MealCategory
 import com.gugugaga.app.domain.model.MealItem
 import com.gugugaga.app.domain.model.WeightGoal
+import com.gugugaga.app.ui.components.CompanionAvatar
 import com.gugugaga.app.ui.components.EditorialCard
 import com.gugugaga.app.ui.components.EmptyStateCard
 import com.gugugaga.app.ui.components.ErrorStateCard
 import com.gugugaga.app.ui.components.ShimmerBox
+import com.gugugaga.app.ui.theme.LocalDataColors
 import com.gugugaga.app.ui.theme.LocalStrings
 
 @Composable
@@ -64,7 +72,6 @@ fun NutritionScreen(
     viewModel: NutritionViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val strings = LocalStrings.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -113,11 +120,25 @@ internal fun NutritionScreenContent(
                 .padding(innerPadding)
                 .padding(top = 12.dp)
         ) {
-            Text(
-                text = strings.nutritionTitle,
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.nutritionTitle,
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                CompanionAvatar(
+                    drawableRes = R.drawable.cc_portrait,
+                    contentDescription = "C.C.",
+                    size = 38.dp
+                )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -143,11 +164,12 @@ internal fun NutritionScreenContent(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent
                 )
             )
 
@@ -161,11 +183,10 @@ internal fun NutritionScreenContent(
                     val selected = uiState.selectedCategory == category
                     Surface(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(999.dp))
                             .clickable { onCategorySelect(category) },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(999.dp),
                         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         tonalElevation = 0.dp
                     ) {
                         Text(
@@ -176,7 +197,7 @@ internal fun NutritionScreenContent(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp)
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }
                 }
@@ -194,8 +215,8 @@ internal fun NutritionScreenContent(
                             ShimmerBox(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(100.dp),
-                                cornerRadius = 16.dp
+                                    .height(104.dp),
+                                cornerRadius = 22.dp
                             )
                         }
                     }
@@ -249,6 +270,7 @@ private fun VietnameseMealCard(
     onQuickLog: () -> Unit
 ) {
     val strings = LocalStrings.current
+    val dataColors = LocalDataColors.current
     val lang = strings.language
     val fitsGoal = when (weightGoal) {
         WeightGoal.LOSE -> meal.calories <= 390
@@ -263,17 +285,38 @@ private fun VietnameseMealCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
-                model = meal.imageUrl,
-                contentDescription = meal.name(lang),
-                contentScale = ContentScale.Crop,
+            Box(
                 modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(12.dp))
-            )
+                    .size(78.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                dataColors.positive.copy(alpha = 0.16f),
+                                dataColors.steps.copy(alpha = 0.16f)
+                            )
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Restaurant,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
+                    modifier = Modifier.size(28.dp)
+                )
+                if (meal.imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = meal.imageUrl,
+                        contentDescription = meal.name(lang),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -309,8 +352,11 @@ private fun VietnameseMealCard(
                 )
             }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(onClick = onToggleSave, modifier = Modifier.size(34.dp)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(onClick = onToggleSave, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = if (meal.isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                         contentDescription = "Save",
@@ -324,19 +370,20 @@ private fun VietnameseMealCard(
                 }
                 Surface(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(32.dp)
+                        .clip(CircleShape)
                         .clickable(onClick = onQuickLog),
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = strings.quickLogMeal,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(5.dp)
-                            .size(16.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = strings.quickLogMeal,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }
